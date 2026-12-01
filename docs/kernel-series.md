@@ -22,7 +22,7 @@ the patched source builds against the 7.3.5-2 headers (VERIFIED offline, not ins
 VERIFIED: that the DKMS build loads on 7.3.5, that the charge limit works there, and which of
 the two drivers binds the SMC first. Both can drive the SMC ports at the same time without a
 common lock (`docs/FINDINGS.md`, section Kernel 7.3); whether to keep `macsmc-acpi` from loading
-on 7.3 is open.
+on 7.3 is open. `macbook91-hw-verify` warns when both drivers are loaded.
 
 Ask by hand whether a kernel has an applesmc source (exit 0 if covered, 1 if not; VERIFIED
 2026-11-09 on kernel 7.3.3, exit 1), and check all installed kernels as the hook does:

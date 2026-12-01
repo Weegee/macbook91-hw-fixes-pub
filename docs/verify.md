@@ -38,6 +38,8 @@ Both warnings reported the missing charge limit on kernel 7.3.3, before Linux 7.
 - The sleep hook `macbook91-lid-wake` keeps a suspend with the lid open from waking up again
   right away when the lid is closed. With the lid open, the power button wakes the machine
   (keyboard and touchpad cannot wake it under Linux); with the lid closed, opening it.
+- `pcie_aspm=force` on the kernel command line gives a `WARN`: the firmware declares ASPM
+  unsupported, and the option is suspected in hard freezes (NOT VERIFIED).
 
 ## Use it in scripts
 

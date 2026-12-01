@@ -163,6 +163,12 @@ else
 	WARN "charge limit: this package's charge limit is not built for kernel $kr; a limit set earlier presumably stays in the SMC; boot the LTS kernel (linux-cachyos-lts) to read or change it"
 fi
 
+# Linux 7.3 ships applesmc next to macsmc-acpi; the two drive the SMC ports
+# without a common lock (docs/FINDINGS.md, section Kernel 7.3).
+if [ -d "$ROOT/sys/module/applesmc" ] && [ -d "$ROOT/sys/module/macsmc_acpi" ]; then
+	WARN "smc: applesmc and macsmc_acpi are both loaded and drive the SMC without a common lock (see /usr/share/doc/macbook91-hw-fixes/docs/kernel-series.md)"
+fi
+
 # --- migration steps
 mig=${MACBOOK91_MIGRATE:-macbook91-hw-migrate}
 if out=$("$mig" status 2>/dev/null); then
@@ -233,7 +239,11 @@ if [ -x "$ROOT/usr/lib/systemd/system-sleep/macbook91-lid-wake" ]; then
 else
 	FAIL "sleep: no lid hook; after a lid cycle every open-lid suspend wakes again at once (reinstall macbook91-hw-fixes)"
 fi
-[[ $cmdline == *" pcie_aspm=force "* ]] && INFO "pcie: pcie_aspm=force set (the camera and wireless packages were validated with it)"
+# The firmware declares ASPM unsupported (FADT); pcie_aspm=force overrides it.
+# It is suspected in two hard freezes of the test machine (docs/FINDINGS.md).
+if [[ $cmdline == *" pcie_aspm=force "* ]]; then
+	WARN "pcie: pcie_aspm=force overrides the firmware's 'ASPM not supported' and is suspected in hard freezes (remove it from /etc/default/limine, run sudo limine-mkinitcpio, reboot)"
+fi
 
 # --- NVMe
 nv=""

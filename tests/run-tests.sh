@@ -349,6 +349,15 @@ check "verify: SPIT disabled is only INFO" 'o=$(ver); grep -q "^INFO wakeup: SPI
 sed -i 's/LID0\t  S4\t\*enabled/LID0\t  S4\t*disabled/' "$R/proc/acpi/wakeup"
 out=$(ver)
 check "verify: LID0 disabled fails" 'grep -q "^FAIL wakeup: LID0" <<<"$out"'
+vroot intel_backlight 1388 "acpi_backlight=native pcie_aspm=force"
+out=$(ver)
+check "verify: pcie_aspm=force warns and says how to remove it" 'grep -q "^WARN pcie: pcie_aspm=force overrides the firmware" <<<"$out" && grep -q "remove it from /etc/default/limine" <<<"$out"'
+mkdir -p "$R/sys/module/applesmc"
+check "verify: applesmc alone gives no SMC warning" '! ver | grep -q "^WARN smc:"'
+mkdir -p "$R/sys/module/macsmc_acpi"
+check "verify: applesmc next to macsmc_acpi warns" 'ver | grep -q "^WARN smc: applesmc and macsmc_acpi are both loaded"'
+vroot intel_backlight 1388 acpi_backlight=native
+check "verify: no pcie or smc line without pcie_aspm=force and macsmc_acpi" '! ver | grep -qE "^(WARN|INFO) (pcie|smc):"'
 # Colour (house HIG FAR-3/FAR-4): --color > MACBOOK91_HW_VERIFY_COLOR > NO_COLOR > FORCE_COLOR > terminal.
 check "verify: no colour when stdout is not a terminal" '! ver | grep -q "$ESC"'
 check "verify: FORCE_COLOR colours the keywords, and only them" 'grep -q "$ESC" <<<"$(FORCE_COLOR=1 ver)" && [ "$(FORCE_COLOR=1 ver | sed "s/$ESC\[[0-9;]*m//g")" = "$(ver)" ]'

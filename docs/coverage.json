@@ -1,6 +1,6 @@
 {
   "schema": "component, capability, problem, existing_fix_owner, decision, risk_rollback, acceptance, evidence{kind: hardware|source|test|hypothesis}, status: PASS|FAIL|NOT_RUN|BLOCKED|NOT_APPLICABLE",
-  "updated": "2026-10-21T05:39+02:00",
+  "updated": "2026-12-02T00:00+01:00",
   "items": [
     {
       "component": "Display backlight (eDP, i915, acpi_video0)",
@@ -158,13 +158,17 @@
       "capability": "link power",
       "problem": "FADT 'ASPM not supported'; pcie_aspm=force set by user tuning",
       "existing_fix_owner": "user cmdline (tuning)",
-      "decision": "keep; siblings validated with it",
+      "decision": "warn; suspected in two hard freezes (NOT VERIFIED)",
       "risk_rollback": "-",
-      "acceptance": "verify reports it",
+      "acceptance": "verify warns when pcie_aspm=force is set",
       "evidence": [
         {
           "kind": "hardware",
           "ref": "FADT dump of the test machine and the hardware notes of the camera repository (neither is included in this repository)"
+        },
+        {
+          "kind": "hypothesis",
+          "ref": "two hard freezes of the test machine without a kernel log, 2026-11-20 and 2026-11-21"
         }
       ],
       "status": "PASS"

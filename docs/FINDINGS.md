@@ -95,11 +95,14 @@ The section on kernel 6.18 was measured later, on 2026-10-20.
   writes directly to `/sys/power/state` and so bypasses the systemd-sleep hooks. If the machine
   sleeps the full 30 s every time, the hook is superfluous. A kernel fix is NOT known.
 
-## PCIe ASPM → no change
+## PCIe ASPM → verify warns
 - VERIFIED (FADT): "PCIe ASPM Not Supported" = 1. `pcie_aspm=force` (tuning, user
   cmdline) overrides that. The camera and WLAN packages were validated with it; the camera
   driver turns ASPM off with `pci_disable_link_state`, which only works under OS control.
-  Decision: leave it unchanged, verify reports it.
+- Update 2026-12-01: the test machine froze twice while idle, without a kernel log
+  (2026-11-20 and 2026-11-21). `pcie_aspm=force` is suspected (ASPM L1 on the NVMe and the
+  Broadcom WLAN), NOT VERIFIED. The maintainer removed it from the command line on
+  2026-11-21. `macbook91-hw-verify` warns when it is set; this package never sets it.
 
 ## Keyboard, touchpad, light
 - VERIFIED: applespi on `spi-APP000D:00` (GPE 0x07 = SPIT), fnmode=1.
