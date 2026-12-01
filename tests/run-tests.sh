@@ -51,6 +51,12 @@ check "add-series: pins a new series in UPSTREAM.lock and dkms.conf" '[ $rc = 0 
 check "add-series: refuses a series that is already pinned" '! MACBOOK91_APPLESMC_SRC="$AS/upstream/7.2/applesmc.c" "$T/asx/add-series.sh" v7.2.10 >/dev/null 2>&1'
 check "applesmc: dkms.conf BUILD_EXCLUSIVE_KERNEL lists exactly the upstream series" '[ "$(sed -n "s/^BUILD_EXCLUSIVE_KERNEL=\"^(\(.*\))\\\\.\"$/\1/p" "$AS/dkms.conf")" = "$(cd "$AS/upstream" && ls -d */ | tr -d / | sed "s/\./\\\\./g" | paste -sd"|")" ]'
 check "backlight: TESTED-SERIES lists well-formed series" '[ -n "$(grep -vE "^(#|$)" kernel/TESTED-SERIES)" ] && ! grep -vE "^(#.*|[0-9]+\.[0-9]+)?$" kernel/TESTED-SERIES | grep -q .'
+# The brightness curve of macbook91_backlight.c, built in user space against tests/kstub.
+if command -v cc >/dev/null; then
+	check "backlight curve: CIE L* levels, monotonic, 0 is off, top is max, round trip" 'cc -std=gnu11 -Wall -I "$HERE/kstub" -o "$T/backlight-curve" "$HERE/backlight-curve.c" -lm && { "$T/backlight-curve" >"$T/backlight-curve.out" || { cat "$T/backlight-curve.out" >&2; false; }; }'
+else
+	printf 'SKIP backlight curve: no C compiler (cc)\n'
+fi
 
 # --- kernel-series: the one answer for the pacman hook, the scriptlet and the verifier
 KSX=$T/kernel-series
