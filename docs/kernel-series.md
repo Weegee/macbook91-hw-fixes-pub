@@ -12,7 +12,9 @@ DKMS also builds for `linux-cachyos`.
 After every kernel installation or upgrade the pacman hook `71-macbook91-hw-fixes-series.hook`
 checks the installed kernels. For a series without an applesmc source it warns on stderr: no
 charge limit of this package there, boot the LTS kernel. For a series the backlight was not
-tested on it prints a note. The hook builds nothing and never stops the transaction.
+tested on it prints a note. When DKMS did not build one of the two modules for a kernel, for
+example because its headers are missing, it warns and names the command that builds it again.
+The hook builds nothing and never stops the transaction.
 
 Linux 7.3 (pinned from v7.3.5 on 2026-11-23): CachyOS 7.3.0 switched applesmc off and shipped
 its own Apple SMC driver, `macsmc-acpi`; the 7.3.5-2 kernel has `CONFIG_SENSORS_APPLESMC=m`

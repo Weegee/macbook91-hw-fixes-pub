@@ -22,8 +22,9 @@
 #                                       1 if not; a sentence on stdout either way
 #   kernel-series --hook                for every installed kernel: a warning
 #                                       when applesmc has no source for its
-#                                       series, a note when the backlight is
-#                                       not tested on it (the pacman hook; on
+#                                       series or DKMS did not build a module,
+#                                       a note when the backlight is not
+#                                       tested on it (the pacman hook; on
 #                                       stderr, so that it shows in pacman)
 #
 #   --src-root DIR       where the DKMS trees are (default /usr/src)
@@ -71,7 +72,8 @@ Options:
       --backlight RELEASE   exit 0 if RELEASE is of a tested series, 1 if not;
                             a sentence on stdout
       --hook                warn on stderr about every installed kernel that
-                            the modules do not cover; always exits 0
+                            the modules do not cover or DKMS did not build
+                            them for; always exits 0
       --src-root DIR        where the DKMS trees are (default /usr/src)
       --modules-root DIR    where the kernels are (default /usr/lib/modules)
   -h, --help                show this help
@@ -131,6 +133,16 @@ in_list() { # SERIES LIST... -> exit 0 when SERIES is in LIST
 	shift
 	for x in "$@"; do [ "$x" = "$s" ] && return 0; done
 	return 1
+}
+
+built() { # RELEASE MODULE -> exit 0 when DKMS installed MODULE.ko* for RELEASE
+	# DKMS installs under updates/ (updates/dkms/ on some distributions).
+	[ -n "$(find "$MODULES_ROOT/$1/updates" -name "$2.ko*" -print -quit 2>/dev/null)" ]
+}
+
+not_built() { # RELEASE NAME -> a warning with the command that builds it again
+	printf 'macbook91-hw-fixes: warning: %s is not built for kernel %s\n' "$2" "$1" >&2
+	printf '  Check that the headers of this kernel are installed, then run: sudo dkms autoinstall -k %s\n' "$1" >&2
 }
 
 own_smc() { # RELEASE -> the kernel's own Apple SMC driver, as it ships it
@@ -194,8 +206,14 @@ hook)
 		rel=$(basename "$d")
 		if ! in_list "$(series_of "$rel")" "${SMC_SERIES[@]}"; then
 			smc_unsupported "$rel" | sed -e '1s/^/macbook91-hw-fixes: warning: /' -e '2,$s/^/  /' >&2
+		elif ! built "$rel" applesmc; then
+			not_built "$rel" "macbook91-applesmc (the charge limit)"
 		fi
-		in_list "$(series_of "$rel")" "${BL_SERIES[@]}" || printf 'macbook91-hw-fixes: note: %s\n' "$(bl_untested "$rel")" >&2
+		if ! built "$rel" macbook91_backlight; then
+			not_built "$rel" macbook91_backlight
+		elif ! in_list "$(series_of "$rel")" "${BL_SERIES[@]}"; then
+			printf 'macbook91-hw-fixes: note: %s\n' "$(bl_untested "$rel")" >&2
+		fi
 	done
 	;;
 esac

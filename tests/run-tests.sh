@@ -60,6 +60,9 @@ mkdir -p "$KR"/src/macbook91-applesmc-1/6.18 "$KR"/src/macbook91-applesmc-1/7.2 
 : >"$KR"/src/macbook91-applesmc-1/6.18/applesmc.c; : >"$KR"/src/macbook91-applesmc-1/7.2/applesmc.c
 cp kernel/TESTED-SERIES "$KR"/src/macbook91-backlight-1/
 for k in 6.18.55-2-cachyos-lts 7.4.0-1-cachyos 7.5.0-1-cachyos; do mkdir -p "$KR/modules/$k"; : >"$KR/modules/$k/vmlinuz"; done
+# What DKMS installs: both modules for the covered 6.18 kernel, the backlight for the others.
+for k in 6.18.55-2-cachyos-lts 7.4.0-1-cachyos 7.5.0-1-cachyos; do mkdir -p "$KR/modules/$k/updates/dkms"; : >"$KR/modules/$k/updates/dkms/macbook91_backlight.ko.zst"; done
+: >"$KR/modules/6.18.55-2-cachyos-lts/updates/dkms/applesmc.ko.zst"
 mkdir -p "$KR"/modules/7.4.0-1-cachyos/kernel/drivers/platform/x86 "$KR"/modules/headers-only
 : >"$KR"/modules/7.4.0-1-cachyos/kernel/drivers/platform/x86/macsmc-acpi.ko.zst
 ksx() { "$KSX" --src-root "$KR/src" --modules-root "$KR/modules" "$@"; }
@@ -75,6 +78,10 @@ check "kernel-series --hook: messages go to stderr, stdout stays empty" '[ -z "$
 check "kernel-series --hook: continuation lines are indented by two spaces" 'grep -q "^  so the charge limit of this package is not built for it\.$" <<<"$out"'
 check "kernel-series --hook: a directory without vmlinuz is no kernel" '! grep -q headers-only <<<"$out"'
 check "kernel-series --hook: nothing to report, no output" 'rm -r "$KR/modules/7.4.0-1-cachyos" "$KR/modules/7.5.0-1-cachyos"; [ -z "$(ksx --hook 2>&1)" ]'
+rm "$KR/modules/6.18.55-2-cachyos-lts/updates/dkms/applesmc.ko.zst"
+check "kernel-series --hook: a covered kernel without the built applesmc warns and names the rebuild" 'o=$(ksx --hook 2>&1); [ $? = 0 ] && grep -qx "macbook91-hw-fixes: warning: macbook91-applesmc (the charge limit) is not built for kernel 6.18.55-2-cachyos-lts" <<<"$o" && grep -q "^  .*sudo dkms autoinstall -k 6.18.55-2-cachyos-lts$" <<<"$o"'
+rm "$KR/modules/6.18.55-2-cachyos-lts/updates/dkms/macbook91_backlight.ko.zst"
+check "kernel-series --hook: a kernel without the built backlight warns" 'ksx --hook 2>&1 | grep -qx "macbook91-hw-fixes: warning: macbook91_backlight is not built for kernel 6.18.55-2-cachyos-lts"'
 check "kernel-series: --help is on stdout with exit 0, --version names the program" 'h=$(ksx --help 2>/dev/null); [ $? = 0 ] && grep -q "^Usage: kernel-series " <<<"$h" && grep -q "^Exit status:" <<<"$h" && [ "$(ksx -V)" = "kernel-series 1" ]'
 check "kernel-series: a usage error says what, points to --help, exits 2" 'e=$(ksx --frob 2>&1 >/dev/null); [ $? = 2 ] && [ "$(head -n1 <<<"$e")" = "kernel-series: error: unknown option ${SQ}--frob${SQ}" ] && [ "$(tail -n1 <<<"$e")" = "Help: kernel-series --help" ]'
 check "kernel-series: a missing tree is exit 1, with --hook exit 0 and the reason on stderr; bad arguments exit 2" 'e=$("$KSX" --src-root "$T/none" --hook 2>&1 >/dev/null); a=$?; "$KSX" --src-root "$T/none" --applesmc 6.18.1 >/dev/null 2>&1; b=$?; ksx --frob >/dev/null 2>&1; c=$?; ksx >/dev/null 2>&1; d=$?; [ $a = 0 ] && [ $b = 1 ] && [ $c = 2 ] && [ $d = 2 ] && grep -q "^kernel-series: error: no installed applesmc source tree" <<<"$e"'
@@ -442,6 +449,7 @@ check "scriptlet: no banner-style messages, every message goes through _msg to s
 check "scriptlet: _msg writes note: and warning: lines with indented continuation lines on stderr" '(eval "$(sed -n "/^_msg()/,/^}/p" "$INST")"; o=$(_msg note "one" "two" 2>&1 >/dev/null); [ "$o" = "$(printf "macbook91-hw-fixes: note: one\n  two")" ] && o=$(_msg warning "w" 2>&1 >/dev/null) && [ "$o" = "macbook91-hw-fixes: warning: w" ] && [ -z "$(_msg note x 2>/dev/null)" ])'
 
 check "scriptlet: the post_install text stays within 80 columns (TYP-2)" '(eval "$(sed -n "/^_msg()/,/^}/p" "$INST")"; _nvme_d3cold() { :; }; _applesmc_hint() { :; }; eval "$(sed -n "/^post_install()/,/^}/p" "$INST")"; o=$(post_install 2>&1); [ -n "$o" ] && ! awk "length > 80" <<<"$o" | grep -q .)'
+check "scriptlet: a failed d3cold_allowed write is reported, not swallowed" 'grep -qF "could not set d3cold_allowed=0" "$INST" && grep -qF "The udev rule sets it at the next boot" "$INST"'
 
 # --- package contents
 if [ -n "${PKGDIR_CHECK:-}" ]; then
