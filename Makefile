@@ -88,6 +88,7 @@ pot:
 		sed -e '1,5d' -e '/^#, fuzzy$$/d' | sed -e '1i# SPDX-License-Identifier: GPL-3.0-or-later\n# Message catalog template of $(NAME).\n#' >po/$(NAME).pot
 	xgettext -L Python --from-code=UTF-8 -k_ --no-location -o - $(POT_PYTHON) 2>/dev/null | sed 's/charset=CHARSET/charset=UTF-8/' | \
 		msgcat --use-first po/$(NAME).pot - >po/$(NAME).pot.new && mv -f po/$(NAME).pot.new po/$(NAME).pot
+	sed -i -e 's/^"Last-Translator: .*/"Last-Translator: none\\n"/' -e 's/^"Language-Team: .*/"Language-Team: none\\n"/' po/$(NAME).pot
 po: pot
 	for l in $(LANGS); do msgmerge -q --update --no-location po/$$l.po po/$(NAME).pot; done
 
