@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23T19:55+01:00",
+  "updated": "2026-12-02T02:10+01:00",
   "kernel": "6.18.55-2-cachyos-lts",
   "runs": [
     {
@@ -541,6 +541,16 @@
       "test": "release 20261123.01 hardware gate: pacman -U, DKMS build of macbook91-applesmc on 7.3.5, modprobe, macbook91-hw-verify, charge limit read and write",
       "result": "NOT_RUN",
       "detail": "needs a MacBook9,1 with the package installed and root; the module was built offline only. Whether applesmc or macsmc-acpi binds the SMC first on 7.3.5 and whether the charge limit works there are NOT VERIFIED."
+    },
+    {
+      "test": "release 20261202.01 (audit nhbkwd: verify and hook warnings, scriptlet message, brightness curve test): tests/run-tests.sh including the kernel module builds, make dist twice (identical), make arch-pkg, the pre-release check of the package repository (--bauen)",
+      "result": "PASS",
+      "detail": "2026-12-02 on kernel 7.3.7-1-cachyos (build machine, not a MacBook): 185 passed, 0 failed (backlight module and applesmc build without warnings against the running kernel's headers); make dist reproducible; make arch-pkg builds the package from the pinned tarball; the pre-release check of the public mirror finds no hits in tarball or package."
+    },
+    {
+      "test": "release 20261202.01 hardware gate: pacman -U, DKMS builds, macbook91-hw-verify from the installed package (the new pcie_aspm=force and applesmc/macsmc_acpi warnings), the hook warning for a kernel without headers",
+      "result": "NOT_RUN",
+      "detail": "needs a MacBook9,1 with the package installed and root; the audit asked to run macbook91-hw-verify once on the device after this release. Whether applesmc or macsmc-acpi binds the SMC first on 7.3 and whether the charge limit works there stay NOT VERIFIED."
     }
   ]
 }
