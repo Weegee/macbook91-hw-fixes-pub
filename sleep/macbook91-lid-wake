@@ -19,6 +19,10 @@ LID=$ROOT/proc/acpi/button/lid/LID0/state
 
 [ "$(cat "$ROOT/sys/class/dmi/id/product_name" 2>/dev/null)" = "MacBook9,1" ] || exit 0
 
+# Abweichung von TXT-2: the journal lines stay English and are not translated.
+# The hook runs as root under systemd without a user language, and these lines
+# are searched for and quoted in bug reports.
+#
 # log [-p PRIORITY] MESSAGE: journal priority user.info, or user.warning for a
 # state that is not what the hook meant to set (LOG-3). Under a fake root the
 # line goes to a file, prefixed with the priority.

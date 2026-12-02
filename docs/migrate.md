@@ -1,5 +1,7 @@
 # Apply and undo the migration steps
 
+[Deutsch](de/migrate.md)
+
 `macbook91-hw-migrate` changes the kernel command line and related files. Every step is backed
 up under `/var/lib/macbook91-hw-fixes/` (the backups stay after `rollback`) and only touches
 files of the shape it expects; anything else is reported as `foreign` and left alone.

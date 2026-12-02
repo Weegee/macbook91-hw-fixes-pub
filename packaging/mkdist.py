@@ -45,12 +45,20 @@ FILES = (
     "kernel/applesmc/UPSTREAM.lock",
     "kernel/applesmc/dkms.conf",
     "udev/60-macbook91-nvme-d3cold.rules",
+    "po/macbook91-hw-fixes.pot",
+    "po/de.po",
     "docs/install.md",
     "docs/migrate.md",
     "docs/verify.md",
     "docs/brightness.md",
     "docs/charge-limit.md",
     "docs/kernel-series.md",
+    "docs/de/install.md",
+    "docs/de/migrate.md",
+    "docs/de/verify.md",
+    "docs/de/brightness.md",
+    "docs/de/charge-limit.md",
+    "docs/de/kernel-series.md",
     "docs/CHANGELOG.md",
     "docs/FINDINGS.md",
     "docs/test-status.json",
@@ -63,6 +71,7 @@ FILES = (
     "LICENSES/GPL-2.0-or-later.txt",
     "LICENSES/GPL-3.0-or-later.txt",
     "README.md",
+    "README.de.md",
 )
 # One pristine applesmc.c per supported kernel series; a new series is a new
 # directory, so these come from git instead of FILES.
@@ -73,6 +82,8 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, text=True).stdout
 
 
+# Abweichung von TXT-2: this release tool is for the maintainer and is not packaged,
+# so its help and messages stay English and have no catalog.
 PROG = "mkdist.py"
 
 HELP = f"""Usage: {PROG} [--allow-dirty] [--out DIR]

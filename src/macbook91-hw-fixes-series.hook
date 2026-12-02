@@ -18,6 +18,8 @@ Target = usr/lib/modules/*/vmlinuz
 Target = usr/src/macbook91-applesmc-*/dkms.conf
 
 [Action]
+# Abweichung von TXT-2: the Description of a pacman hook cannot be translated,
+# so it stays English; the report that kernel-series prints is translated.
 Description = Checking installed kernels against the series macbook91-hw-fixes covers...
 When = PostTransaction
 Exec = /usr/lib/macbook91-hw-fixes/kernel-series --hook

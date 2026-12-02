@@ -1,5 +1,7 @@
 # Install, update and remove
 
+[Deutsch](de/install.md)
+
 ## Prerequisites
 
 - A MacBook9,1 with CachyOS or another Arch-based system.

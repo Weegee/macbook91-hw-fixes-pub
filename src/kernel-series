@@ -35,6 +35,15 @@
 # list of tested series) of this version. Exit 2: bad arguments.
 set -u
 
+TEXTDOMAIN=macbook91-hw-fixes
+export TEXTDOMAIN
+# Without the gettext tools the English source text is printed.
+if ! command -v gettext >/dev/null; then
+	gettext() { [ "$1" != -- ] || shift; printf '%s' "$1"; }
+fi
+# t FORMAT [ARG...]: the translated FORMAT filled in by printf; a literal % is %%.
+t() { local f; f=$(gettext -- "$1"); shift; printf -- "$f" "$@"; }
+
 PROG=kernel-series
 PKGVER=@PKGVER@
 SRC_ROOT=/usr/src
@@ -42,16 +51,15 @@ MODULES_ROOT=/usr/lib/modules
 MODE=''
 REL=''
 
-err() { printf '%s: error: %s\n' "$PROG" "$*" >&2; }
+err() { printf '%s: %s: %s\n' "$PROG" "$(gettext error)" "$(t "$@")" >&2; }
 # Abweichung von KAN-2 und FEH-6: with --hook an error is still reported on
 # stderr but the exit status is 0. A PostTransaction hook that fails makes
 # pacman print an error for a transaction that went through, and this hook only
 # advises. The other modes exit 1.
 die() { err "$@"; [ "$MODE" != hook ] || exit 0; exit 1; }
-usage_error() { err "$@"; printf 'Help: %s --help\n' "$PROG" >&2; exit 2; }
+usage_error() { err "$@"; printf '%s\n' "$(t 'Help: %s --help' "$PROG")" >&2; exit 2; }
 usage() {
-	cat <<EOT
-Usage: $PROG (--applesmc RELEASE | --backlight RELEASE | --hook)
+	printf '%s\n' "$(gettext "Usage: kernel-series (--applesmc RELEASE | --backlight RELEASE | --hook)
        [--src-root DIR] [--modules-root DIR]
 
 Say which Linux kernel series the two DKMS modules of macbook91-hw-fixes cover.
@@ -59,11 +67,11 @@ Used by the pacman hook, the install scriptlet and macbook91-hw-verify; it is
 not meant to be run by hand.
 
 Examples:
-  $PROG --applesmc 6.18.55-2-cachyos-lts
+  kernel-series --applesmc 6.18.55-2-cachyos-lts
       is there a charge limit source for this kernel?
-  $PROG --backlight 7.3.0-4-cachyos
+  kernel-series --backlight 7.3.0-4-cachyos
       is the backlight module tested on this kernel?
-  $PROG --hook
+  kernel-series --hook
       check every installed kernel
 
 Options:
@@ -84,8 +92,7 @@ Exit status:
   1  not covered, or no installed DKMS tree of this version
   2  usage error
 
-Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub
-EOT
+Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub")"
 }
 
 while [ $# -gt 0 ]; do
@@ -94,24 +101,24 @@ while [ $# -gt 0 ]; do
 	-V | --version) printf '%s %s\n' "$PROG" "$PKGVER"; exit 0 ;;
 	--hook) MODE=hook; shift ;;
 	--applesmc | --backlight)
-		[ $# -ge 2 ] || usage_error "$1 needs a kernel release"
+		[ $# -ge 2 ] || usage_error '%s needs a kernel release' "$1"
 		MODE=${1#--}; REL=$2; shift 2 ;;
 	--src-root)
-		[ $# -ge 2 ] || usage_error "--src-root needs a directory"
+		[ $# -ge 2 ] || usage_error '--src-root needs a directory'
 		SRC_ROOT=$2; shift 2 ;;
 	--modules-root)
-		[ $# -ge 2 ] || usage_error "--modules-root needs a directory"
+		[ $# -ge 2 ] || usage_error '--modules-root needs a directory'
 		MODULES_ROOT=$2; shift 2 ;;
-	-?*) usage_error "unknown option '$1'" ;;
-	*) usage_error "unexpected argument '$1'" ;;
+	-?*) usage_error 'unknown option '"'"'%s'"'"'' "$1" ;;
+	*) usage_error 'unexpected argument '"'"'%s'"'"'' "$1" ;;
 	esac
 done
-[ -n "$MODE" ] || usage_error "no mode given: use --applesmc RELEASE, --backlight RELEASE or --hook"
+[ -n "$MODE" ] || usage_error 'no mode given: use --applesmc RELEASE, --backlight RELEASE or --hook'
 
 SMC_TREE=$SRC_ROOT/macbook91-applesmc-$PKGVER
 BL_LIST=$SRC_ROOT/macbook91-backlight-$PKGVER/TESTED-SERIES
-[ -d "$SMC_TREE" ] || die "no installed applesmc source tree, $SMC_TREE"
-[ -r "$BL_LIST" ] || die "cannot read the list of tested backlight series, $BL_LIST"
+[ -d "$SMC_TREE" ] || die 'no installed applesmc source tree, %s' "$SMC_TREE"
+[ -r "$BL_LIST" ] || die 'cannot read the list of tested backlight series, %s' "$BL_LIST"
 
 SMC_SERIES=()
 for f in "$SMC_TREE"/*/applesmc.c; do
@@ -120,7 +127,7 @@ done
 BL_SERIES=()
 while read -r s _; do
 	case $s in '' | '#'*) continue ;; esac
-	[[ $s =~ ^[0-9]+\.[0-9]+$ ]] || die "malformed series '$s' in $BL_LIST"
+	[[ $s =~ ^[0-9]+\.[0-9]+$ ]] || die 'malformed series '"'"'%s'"'"' in %s' "$s" "$BL_LIST"
 	BL_SERIES+=("$s")
 done <"$BL_LIST"
 
@@ -141,8 +148,8 @@ built() { # RELEASE MODULE -> exit 0 when DKMS installed MODULE.ko* for RELEASE
 }
 
 not_built() { # RELEASE NAME -> a warning with the command that builds it again
-	printf 'macbook91-hw-fixes: warning: %s is not built for kernel %s\n' "$2" "$1" >&2
-	printf '  Check that the headers of this kernel are installed, then run: sudo dkms autoinstall -k %s\n' "$1" >&2
+	printf 'macbook91-hw-fixes: %s: %s\n' "$(gettext warning)" "$(t '%s is not built for kernel %s' "$2" "$1")" >&2
+	printf '  %s\n' "$(t 'Check that the headers of this kernel are installed, then run: sudo dkms autoinstall -k %s' "$1")" >&2
 }
 
 own_smc() { # RELEASE -> the kernel's own Apple SMC driver, as it ships it
@@ -157,36 +164,38 @@ own_smc() { # RELEASE -> the kernel's own Apple SMC driver, as it ships it
 	return 1
 }
 
-smc_unsupported() { # RELEASE -> the explanation, the same for hook and verifier
+smc_unsupported() { # RELEASE -> the explanation, one sentence per line; the same for hook and verifier
 	local ks drv
 	ks=$(series_of "$1")
-	printf 'kernel %s (Linux %s) is not a series macbook91-applesmc has a source for (%s),\n' \
-		"$1" "${ks:-of unknown series}" "${SMC_SERIES[*]:-none}"
-	printf 'so the charge limit of this package is not built for it.\n'
+	t 'kernel %s (Linux %s) is not a series macbook91-applesmc has a source for (%s), so the charge limit of this package is not built for it.' \
+		"$1" "${ks:-$(gettext 'of unknown series')}" "${SMC_SERIES[*]:-$(gettext none)}"
+	printf '\n'
 	if drv=$(own_smc "$1"); then
 		case $drv in
 		macsmc-acpi)
-			printf 'This kernel brings its own Apple SMC driver, macsmc-acpi, in place of applesmc;\n'
-			printf 'its macsmc-power may offer a charge limit of its own (not checked by this package).\n' ;;
-		applesmc) printf 'This kernel runs its own applesmc, which has no charge limit.\n' ;;
+			t 'This kernel brings its own Apple SMC driver, macsmc-acpi, in place of applesmc; its macsmc-power may offer a charge limit of its own (not checked by this package).' ;;
+		applesmc) t 'This kernel runs its own applesmc, which has no charge limit.' ;;
 		esac
 	else
-		printf 'This kernel has no Apple SMC driver (neither applesmc nor macsmc-acpi).\n'
+		t 'This kernel has no Apple SMC driver (neither applesmc nor macsmc-acpi).'
 	fi
-	printf 'A limit set earlier presumably stays in the SMC. To read or change it with this\n'
-	printf 'package, boot the LTS kernel (linux-cachyos-lts).\n'
+	printf '\n'
+	t 'A limit set earlier presumably stays in the SMC. To read or change it with this package, boot the LTS kernel (linux-cachyos-lts).'
+	printf '\n'
 }
 
 bl_untested() { # RELEASE -> one line
-	printf 'macbook91_backlight is built for kernel %s but not tested on Linux %s (tested: %s); if the brightness misbehaves, boot the LTS kernel (linux-cachyos-lts)\n' \
+	t 'macbook91_backlight is built for kernel %s but not tested on Linux %s (tested: %s); if the brightness misbehaves, boot the LTS kernel (linux-cachyos-lts)' \
 		"$1" "$(series_of "$1")" "${BL_SERIES[*]}"
+	printf '\n'
 }
 
 case "$MODE" in
 applesmc)
 	if in_list "$(series_of "$REL")" "${SMC_SERIES[@]}"; then
-		printf 'kernel %s is of Linux %s, a series macbook91-applesmc has a source for (%s)\n' \
+		t 'kernel %s is of Linux %s, a series macbook91-applesmc has a source for (%s)' \
 			"$REL" "$(series_of "$REL")" "${SMC_SERIES[*]}"
+		printf '\n'
 		exit 0
 	fi
 	smc_unsupported "$REL"
@@ -194,7 +203,8 @@ applesmc)
 	;;
 backlight)
 	if in_list "$(series_of "$REL")" "${BL_SERIES[@]}"; then
-		printf 'macbook91_backlight is tested on Linux %s (tested: %s)\n' "$(series_of "$REL")" "${BL_SERIES[*]}"
+		t 'macbook91_backlight is tested on Linux %s (tested: %s)' "$(series_of "$REL")" "${BL_SERIES[*]}"
+		printf '\n'
 		exit 0
 	fi
 	bl_untested "$REL"
@@ -205,14 +215,14 @@ hook)
 		[ -e "$d/vmlinuz" ] || continue
 		rel=$(basename "$d")
 		if ! in_list "$(series_of "$rel")" "${SMC_SERIES[@]}"; then
-			smc_unsupported "$rel" | sed -e '1s/^/macbook91-hw-fixes: warning: /' -e '2,$s/^/  /' >&2
+			smc_unsupported "$rel" | sed -e "1s/^/macbook91-hw-fixes: $(gettext warning): /" -e '2,$s/^/  /' >&2
 		elif ! built "$rel" applesmc; then
 			not_built "$rel" "macbook91-applesmc (the charge limit)"
 		fi
 		if ! built "$rel" macbook91_backlight; then
 			not_built "$rel" macbook91_backlight
 		elif ! in_list "$(series_of "$rel")" "${BL_SERIES[@]}"; then
-			printf 'macbook91-hw-fixes: note: %s\n' "$(bl_untested "$rel")" >&2
+			printf 'macbook91-hw-fixes: %s: %s\n' "$(gettext note)" "$(bl_untested "$rel")" >&2
 		fi
 	done
 	;;

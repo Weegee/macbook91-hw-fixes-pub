@@ -25,6 +25,15 @@
 # Exit: 0 ok, 1 a step failed or no root, 2 usage, 3 not a MacBook9,1.
 set -uo pipefail
 
+TEXTDOMAIN=macbook91-hw-fixes
+export TEXTDOMAIN
+# Without the gettext tools the English source text is printed.
+if ! command -v gettext >/dev/null; then
+	gettext() { [ "$1" != -- ] || shift; printf '%s' "$1"; }
+fi
+# t FORMAT [ARG...]: the translated FORMAT filled in by printf; a literal % is %%.
+t() { local f; f=$(gettext -- "$1"); shift; printf -- "$f" "$@"; }
+
 ROOT=${MACBOOK91_SYSROOT:-}
 STATE=$ROOT/var/lib/macbook91-hw-fixes
 # Rebuilds /boot/limine.conf (and its enrolled hash) from /etc/default/limine.
@@ -45,13 +54,18 @@ VERSION=@PKGVER@
 case $VERSION in @*) VERSION=dev ;; esac # not installed from a package: unreleased
 
 RUN_ID=$(date +%Y%m%dT%H%M%S)-$$
-# say prints a result or a step report on stdout; err is a message on stderr.
+# Abweichung von TXT-2: the states of "status" (applied, pending, ...) and the
+# words of "plan" are the output format for scripts (MAS-1, documented in
+# --help all) and stay English in every language.
+# say prints an interface word on stdout (status states: applied, pending, ...;
+# never translated); tsay prints a translated step report; err is a translated
+# message on stderr.
 say() { printf '%s\n' "$*"; }
-err() { printf '%s: error: %s\n' "$PROG" "$*" >&2; }
-usage_error() { err "$@"; printf 'Help: %s --help\n' "$PROG" >&2; exit 2; }
+tsay() { printf '%s\n' "$(t "$@")"; }
+err() { printf '%s: %s: %s\n' "$PROG" "$(gettext error)" "$(t "$@")" >&2; }
+usage_error() { err "$@"; printf '%s\n' "$(t 'Help: %s --help' "$PROG")" >&2; exit 2; }
 usage() {
-	cat <<EOT
-Usage: $PROG [COMMAND] [ID...]
+	printf '%s\n' "$(gettext "Usage: macbook91-hw-migrate [COMMAND] [ID...]
 
 Set the kernel parameter the package relies on and, when named, two optional
 settings on an Apple MacBook9,1. Every change is backed up and reversible.
@@ -86,28 +100,26 @@ Exit status:
   0  done      1  a step failed or no root      2  usage error
   3  this is not a MacBook9,1
 
-Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub
-EOT
+Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub")"
 }
 usage_all() {
-	cat <<EOT
-Usage: $PROG [COMMAND] [ID...]
+	printf '%s\n' "$(gettext "Usage: macbook91-hw-migrate [COMMAND] [ID...]
 
 Set the kernel parameter the package relies on and, when named, two optional
 settings on an Apple MacBook9,1. Every change is backed up, recorded and
 reversible. A file is only changed when it has the shape this tool expects;
-anything else is reported as "foreign" and left alone.
+anything else is reported as \"foreign\" and left alone.
 
 Examples:
-  $PROG
+  macbook91-hw-migrate
       what each step finds now
-  $PROG plan
+  macbook91-hw-migrate plan
       what apply would change
-  sudo $PROG apply
+  sudo macbook91-hw-migrate apply
       apply the pending default step
-  sudo $PROG apply keyboard-iso
+  sudo macbook91-hw-migrate apply keyboard-iso
       an optional step, only when named
-  sudo $PROG rollback hibernate
+  sudo macbook91-hw-migrate rollback hibernate
       undo one step
 
 Commands:
@@ -122,9 +134,9 @@ Steps:
   hibernate          swap file on the Btrfs subvolume @swap behind zram, with
                      resume= and resume_offset= on the command line (optional)
 
-Output of status: one line per step, "ID  STATE  description" without a
+Output of status: one line per step, \"ID  STATE  description\" without a
 header, for scripts. STATE is applied, partial, pending, optional, done,
-foreign or unsupported. Output of plan: "would apply ID: description".
+foreign or unsupported. Output of plan: \"would apply ID: description\".
 
 Options:
   -h, --help       show this help
@@ -136,12 +148,11 @@ Files:
 Exit status:
   0  done (also when there was nothing to do)
   1  a step failed, or apply or rollback without root; also apply of a named
-     step that is "foreign" or "unsupported" and was therefore not applied
+     step that is \"foreign\" or \"unsupported\" and was therefore not applied
   2  usage error
   3  this is not a MacBook9,1
 
-Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub
-EOT
+Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub")"
 }
 sha() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
 record() { printf '%s\n' "$STATE/applied/$1"; }
@@ -150,9 +161,9 @@ rec_get() { sed -n "s/^$2=//p" "$(record "$1")" 2>/dev/null | head -n1; }
 
 describe() {
 	case $1 in
-	keyboard-iso) say "optional: applespi iso_layout=1 for ISO keyboards (German and most European layouts; without it ^ and < are swapped; the driver cannot detect the layout)" ;;
-	backlight-native) say "kernel parameter $BACKLIGHT_ARG in /etc/default/limine (acpi_video0 reaches only 90 % in 91 steps; native: full range, 0 = off)" ;;
-	hibernate) say "optional: swap file /swap/swapfile on subvolume @swap (priority below zram), resume= and resume_offset= for hibernation" ;;
+	keyboard-iso) t 'optional: applespi iso_layout=1 for ISO keyboards (German and most European layouts; without it ^ and < are swapped; the driver cannot detect the layout)' ;;
+	backlight-native) t 'kernel parameter %s in /etc/default/limine (acpi_video0 reaches only 90 %% in 91 steps; native: full range, 0 = off)' "$BACKLIGHT_ARG" ;;
+	hibernate) t 'optional: swap file /swap/swapfile on subvolume @swap (priority below zram), resume= and resume_offset= for hibernation' ;;
 	esac
 }
 
@@ -235,7 +246,7 @@ backup() {
 	BACKUP=$dir/$(basename "$2")
 	mkdir -p "$dir" && cp -av "$2" "$BACKUP" || return 1
 	# Rollback restores this copy; one that differs is no backup.
-	[ "$(sha "$BACKUP")" = "$(sha "$2")" ] || { err "backup of $2 failed"; return 1; }
+	[ "$(sha "$BACKUP")" = "$(sha "$2")" ] || { err 'backup of %s failed' "$2"; return 1; }
 }
 write_record() { # write_record ID key=value...
 	local f
@@ -254,25 +265,25 @@ apply_step() {
 		# The initramfs needs it too: the LUKS passphrase is typed there.
 		if ! regen; then
 			rm -fv "$ISO_CONF"; [ -w "$ISO_PARAM" ] && echo N >"$ISO_PARAM"; regen
-			err "$REGEN failed; $ISO_CONF removed"; return 1
+			err '%s failed; %s removed' "$REGEN" "$ISO_CONF"; return 1
 		fi
 		write_record "$1" "sha_after=$(sha "$ISO_CONF")"
-		say "  active now, including the passphrase prompt from the next boot on" ;;
+		tsay '  active now, including the passphrase prompt from the next boot on' ;;
 	backlight-native)
 		backup "$1" "$LIMINE_DEFAULT" || return 1
 		b=$BACKUP
 		sed -E "s/^(KERNEL_CMDLINE\[default\]\+?=\"[^\"]*)\"$/\1 $BACKLIGHT_ARG\"/" "$b" >"$LIMINE_DEFAULT.tmp" &&
 			chmod --reference="$b" "$LIMINE_DEFAULT.tmp" || return 1
 		if [ "$(diff "$b" "$LIMINE_DEFAULT.tmp" | grep -c '^>')" != 1 ]; then
-			rm -f "$LIMINE_DEFAULT.tmp"; err "editing the command line did not change exactly one line; $LIMINE_DEFAULT is unchanged"; return 1
+			rm -f "$LIMINE_DEFAULT.tmp"; err 'editing the command line did not change exactly one line; %s is unchanged' "$LIMINE_DEFAULT"; return 1
 		fi
 		mv -fv "$LIMINE_DEFAULT.tmp" "$LIMINE_DEFAULT" || return 1
 		if ! regen; then
 			cp -av "$b" "$LIMINE_DEFAULT"; regen
-			err "$REGEN failed; /etc/default/limine restored"; return 1
+			err '%s failed; /etc/default/limine restored' "$REGEN"; return 1
 		fi
 		write_record "$1" "backup=$b" "sha_after=$(sha "$LIMINE_DEFAULT")"
-		say "  takes effect at the next boot" ;;
+		tsay '  takes effect at the next boot' ;;
 	hibernate) apply_hibernate ;;
 	esac
 }
@@ -285,14 +296,14 @@ apply_hibernate() {
 	if [ -z "$ROOT" ]; then
 		local free
 		free=$(df --output=avail -B1G / | tail -n1 | tr -d ' ')
-		[ "$free" -ge $((gib + 20)) ] || { err "only ${free} GiB free, need $((gib + 20))"; return 1; }
+		[ "$free" -ge $((gib + 20)) ] || { err 'only %s GiB free, need %s' "$free" "$((gib + 20))"; return 1; }
 	fi
 	backup hibernate "$FSTAB" || return 1; fb=$BACKUP
 	backup hibernate "$LIMINE_DEFAULT" || return 1; lb=$BACKUP
 	top=$(mktemp -d)
 	run mount -o subvolid=5 "$dev" "$top" || { rmdir "$top"; return 1; }
 	if [ -z "$ROOT" ] && [ -e "$top/@swap" ]; then
-		run umount "$top"; rmdir "$top"; err "subvolume @swap already exists; leaving it"; return 1
+		run umount "$top"; rmdir "$top"; err 'subvolume @swap already exists; leaving it'; return 1
 	fi
 	run btrfs subvolume create "$top/@swap" || { run umount "$top"; rmdir "$top"; return 1; }
 	run umount "$top"; rmdir "$top"
@@ -301,22 +312,22 @@ apply_hibernate() {
 		"$SWAP_MARK" "$dev" >>"$FSTAB"
 	write_record hibernate "dev=$dev" "fstab_backup=$fb" "limine_backup=$lb" "fstab_sha_after=$(sha "$FSTAB")" "stage=fstab"
 	run systemctl daemon-reload
-	run mount /swap || { err "mounting /swap failed"; return 1; }
-	run btrfs filesystem mkswapfile --size "${gib}g" /swap/swapfile || { err "mkswapfile failed"; return 1; }
-	run swapon /swap/swapfile || { err "swapon failed"; return 1; }
+	run mount /swap || { err 'mounting /swap failed'; return 1; }
+	run btrfs filesystem mkswapfile --size "${gib}g" /swap/swapfile || { err 'mkswapfile failed'; return 1; }
+	run swapon /swap/swapfile || { err 'swapon failed'; return 1; }
 	off=$(swap_offset)
-	[[ $off =~ ^[0-9]+$ ]] || { err "could not read the swap file offset"; return 1; }
+	[[ $off =~ ^[0-9]+$ ]] || { err 'could not read the swap file offset'; return 1; }
 	sed -E "s|^(KERNEL_CMDLINE\[default\]\+?=\"[^\"]*)\"$|\1 resume=$dev resume_offset=$off\"|" "$lb" >"$LIMINE_DEFAULT.tmp" &&
 		chmod --reference="$lb" "$LIMINE_DEFAULT.tmp" || { rm -f "$LIMINE_DEFAULT.tmp"; return 1; }
 	mv -fv "$LIMINE_DEFAULT.tmp" "$LIMINE_DEFAULT" || return 1
 	if ! regen; then
 		# The record still says stage=fstab, and rollback leaves the command line alone then.
 		cp -av "$lb" "$LIMINE_DEFAULT"; regen
-		err "$REGEN failed; /etc/default/limine restored"; return 1
+		err '%s failed; /etc/default/limine restored' "$REGEN"; return 1
 	fi
 	write_record hibernate "dev=$dev" "offset=$off" "fstab_backup=$fb" "limine_backup=$lb" \
 		"fstab_sha_after=$(sha "$FSTAB")" "limine_sha_after=$(sha "$LIMINE_DEFAULT")" "stage=complete"
-	say "  swap file ${gib} GiB active; resume takes effect at the next boot"
+	tsay '  swap file %s GiB active; resume takes effect at the next boot' "$gib"
 }
 
 rollback_step() {
@@ -330,19 +341,19 @@ rollback_step() {
 			# Edited since: take out only our parameter, keep the rest.
 			sed -Ei "/^KERNEL_CMDLINE\[default\]/s/ $BACKLIGHT_ARG([\" ])/\1/" "$LIMINE_DEFAULT" || return 1
 		fi
-		regen || { err "$REGEN failed after restoring /etc/default/limine"; return 1; } ;;
+		regen || { err '%s failed after restoring /etc/default/limine' "$REGEN"; return 1; } ;;
 	keyboard-iso)
 		if [ -e "$ISO_CONF" ] && [ "$(sha "$ISO_CONF")" != "$(rec_get "$1" sha_after)" ]; then
-			err "$ISO_CONF changed since apply; leaving it"; return 1
+			err '%s changed since apply; leaving it' "$ISO_CONF"; return 1
 		fi
 		rm -fv "$ISO_CONF" || return 1
 		# Another modprobe.d file may still ask for the ISO layout.
 		[ -w "$ISO_PARAM" ] && [ -z "$(iso_configured)" ] && echo N >"$ISO_PARAM"
-		regen || { err "$REGEN failed after removing $ISO_CONF"; return 1; } ;;
+		regen || { err '%s failed after removing %s' "$REGEN" "$ISO_CONF"; return 1; } ;;
 	hibernate) rollback_hibernate || return 1 ;;
 	esac
 	mkdir -p "$STATE/rolled-back" && mv -fv "$(record "$1")" "$STATE/rolled-back/$1.$(date +%Y%m%dT%H%M%S)"
-	say "rolled back: $1"
+	tsay 'rolled back: %s' "$1"
 }
 
 rollback_hibernate() {
@@ -350,7 +361,7 @@ rollback_hibernate() {
 	dev=$(rec_get hibernate dev)
 	# Nothing else is touched while the swap file is still in use.
 	if [ -z "$ROOT" ] && grep -q '^/swap/swapfile ' /proc/swaps; then
-		swapoff /swap/swapfile || { err "swapoff failed (not enough free memory?); nothing changed"; return 1; }
+		swapoff /swap/swapfile || { err 'swapoff failed (not enough free memory?); nothing changed'; return 1; }
 	else
 		run swapoff /swap/swapfile
 	fi
@@ -374,7 +385,7 @@ rollback_hibernate() {
 		else
 			sed -Ei "/^KERNEL_CMDLINE\[default\]/s/ resume=[^ \"]+ resume_offset=[0-9]+//" "$LIMINE_DEFAULT" || return 1
 		fi
-		regen || { err "$REGEN failed"; return 1; }
+		regen || { err '%s failed' "$REGEN"; return 1; }
 	fi
 }
 
@@ -384,7 +395,7 @@ regen() {
 }
 
 lock() {
-	mkdir -p "$STATE" && exec 9>"$STATE/lock" && flock -n 9 || { err "another macbook91-hw-migrate run is active"; exit 1; }
+	mkdir -p "$STATE" && exec 9>"$STATE/lock" && flock -n 9 || { err 'another macbook91-hw-migrate run is active'; exit 1; }
 }
 
 check_dmi() {
@@ -392,11 +403,11 @@ check_dmi() {
 	p=$(cat "$ROOT/sys/class/dmi/id/product_name" 2>/dev/null)
 	v=$(cat "$ROOT/sys/class/dmi/id/sys_vendor" 2>/dev/null)
 	[ "$v" = "Apple Inc." ] && [ "$p" = "MacBook9,1" ] && return 0
-	err "this machine is '${v:-?} ${p:-?}', not an Apple MacBook9,1; nothing to do"
+	err 'this machine is '"'"'%s %s'"'"', not an Apple MacBook9,1; nothing to do' "${v:-?}" "${p:-?}"
 	exit 3
 }
 need_root() { # COMMAND [ID...]
-	[ -n "$ROOT" ] || [ "$(id -u)" = 0 ] || { err "$1 needs root"; printf '  Run: sudo %s %s\n' "$PROG" "$*" >&2; exit 1; }
+	[ -n "$ROOT" ] || [ "$(id -u)" = 0 ] || { err '%s needs root' "$1"; printf '  %s\n' "$(t 'Run: sudo %s %s' "$PROG" "$*")" >&2; exit 1; }
 }
 
 known() { [[ " ${ALL[*]} " == *" $1 "* ]]; }
@@ -404,14 +415,14 @@ is_optional() { [[ " ${OPTIONAL[*]} " == *" $1 "* ]]; }
 unknown_step() {
 	local list
 	printf -v list '%s, ' "${ALL[@]}"
-	usage_error "unknown step '$1' (valid: ${list%, })"
+	usage_error 'unknown step '"'"'%s'"'"' (valid: %s)' "$1" "${list%, }"
 }
 
 # A signal ends the run like any process killed by it (130, 143); the apply and
 # rollback steps leave a record that status shows, so nothing else to clean up.
 on_signal() { # SIGNAL
 	trap - "$1"
-	printf '\n%s: interrupted; check the state: %s status\n' "$PROG" "$PROG" >&2
+	printf '\n%s: %s\n' "$PROG" "$(t 'interrupted; check the state: %s status' "$PROG")" >&2
 	kill -s "$1" "$$"
 }
 trap 'on_signal INT' INT
@@ -430,14 +441,14 @@ for a in "$@"; do
 	-h | --help) usage; exit 0 ;;
 	-V | --version) printf '%s %s\n' "$PROG" "$VERSION"; exit 0 ;;
 	--) break ;;
-	-?*) usage_error "unknown option '$a'" ;;
+	-?*) usage_error 'unknown option '"'"'%s'"'"'' "$a" ;;
 	esac
 done
 [ "${1:-}" != -- ] || shift
 cmd=${1:-status}; shift || true
 case $cmd in
 status | plan)
-	[ $# -eq 0 ] || usage_error "$cmd takes no step IDs (got '$1')"
+	[ $# -eq 0 ] || usage_error '%s takes no step IDs (got '"'"'%s'"'"')' "$cmd" "$1"
 	check_dmi
 	# Abweichung von TYP-3: no header line. macbook91-hw-verify and scripts read
 	# these lines (STA-1/MAS-2); the format stays, the help text documents it.
@@ -447,7 +458,7 @@ status | plan)
 			is_optional "$s" && [ "$st" = pending ] && st=optional
 			printf '%-20s %-11s %s\n' "$s" "$st" "$(describe "$s")"
 		elif [ "$st" = pending ] && ! is_optional "$s"; then
-			printf 'would apply %s: %s\n' "$s" "$(describe "$s")"
+			printf 'would apply %s: %s\n' "$s" "$(describe "$s")" # interface word, not translated
 		fi
 	done ;;
 apply)
@@ -462,18 +473,18 @@ apply)
 	for s in "$@"; do
 		st=$(detect "$s")
 		case $st in
-		pending) say "apply $s"; apply_step "$s" || { err "step $s failed; undo what was done: sudo $PROG rollback $s"; rc=1; } ;;
-		applied) say "skip $s: already applied" ;;
-		done) say "skip $s: nothing to do" ;;
-		partial) err "step $s: an earlier apply stopped half-way; run first: sudo $PROG rollback $s"; rc=1 ;;
+		pending) tsay 'apply %s' "$s"; apply_step "$s" || { err 'step %s failed; undo what was done: sudo %s rollback %s' "$s" "$PROG" "$s"; rc=1; } ;;
+		applied) tsay 'skip %s: already applied' "$s" ;;
+		done) tsay 'skip %s: nothing to do' "$s" ;;
+		partial) err 'step %s: an earlier apply stopped half-way; run first: sudo %s rollback %s' "$s" "$PROG" "$s"; rc=1 ;;
 		foreign | unsupported)
-			if [ "$st" = foreign ]; then what="content not recognised, left as it is"; else what="not supported on this system"; fi
+			if [ "$st" = foreign ]; then what=$(t 'content not recognised, left as it is'); else what=$(t 'not supported on this system'); fi
 			if [ "$named" = 1 ]; then
-				err "step $s not applied: $what"
-				printf '  Check the state:  %s status\n' "$PROG" >&2
+				err 'step %s not applied: %s' "$s" "$what"
+				printf '  %s\n' "$(t 'Check the state:  %s status' "$PROG")" >&2
 				rc=1
 			else
-				say "skip $s: $what"
+				tsay 'skip %s: %s' "$s" "$what"
 			fi ;;
 		esac
 	done
@@ -490,13 +501,13 @@ rollback)
 		[[ " $* " == *" $s "* ]] || continue
 		if ! is_applied "$s"; then
 			# Nothing to undo is a success, and the output says so (ERF-2).
-			[ "$named" = 0 ] || say "nothing to roll back: $s"
+			[ "$named" = 0 ] || tsay 'nothing to roll back: %s' "$s"
 			continue
 		fi
 		done_any=1
-		rollback_step "$s" || { err "rollback of $s failed"; rc=1; }
+		rollback_step "$s" || { err 'rollback of %s failed' "$s"; rc=1; }
 	done
-	[ "$named" = 1 ] || [ "$done_any" = 1 ] || say "nothing to roll back"
+	[ "$named" = 1 ] || [ "$done_any" = 1 ] || tsay 'nothing to roll back'
 	exit $rc ;;
-*) usage_error "unknown command '$cmd' (valid: status, plan, apply, rollback)" ;;
+*) usage_error 'unknown command '"'"'%s'"'"' (valid: status, plan, apply, rollback)' "$cmd" ;;
 esac

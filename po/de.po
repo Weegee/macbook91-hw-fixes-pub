@@ -1,0 +1,747 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# German translation of macbook91-hw-fixes.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: macbook91-hw-fixes\n"
+"Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-hw-fixes-pub/"
+"issues\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"PO-Revision-Date: 2026-12-02 04:00+0100\n"
+"Last-Translator: Weegee\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "error"
+msgstr "Fehler"
+
+#, sh-printf-format
+msgid "Help: %s --help"
+msgstr "Hilfe: %s --help"
+
+msgid ""
+"Usage: macbook91-hw-verify [--deep] [--color=WHEN]\n"
+"\n"
+"Check that the hardware fixes for an Apple MacBook9,1 are in place and in\n"
+"effect. Read-only; as root it adds the NVMe health log.\n"
+"\n"
+"Examples:\n"
+"  macbook91-hw-verify\n"
+"      this package and the state of the machine\n"
+"  macbook91-hw-verify --deep\n"
+"      also run the verify tools of the audio, camera and wireless packages\n"
+"  macbook91-hw-verify | grep -v '^PASS'\n"
+"      only what needs a look\n"
+"\n"
+"Options:\n"
+"      --deep         also run the verify tools of the driver packages\n"
+"      --color=WHEN   colour the keywords: auto, always or never\n"
+"      --no-color     same as --color=never\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version\n"
+"\n"
+"Environment:\n"
+"  NO_COLOR                     not empty: no colour\n"
+"  FORCE_COLOR                  not empty and not 0: colour without a terminal\n"
+"  MACBOOK91_HW_VERIFY_COLOR    auto, always or never (--color overrides it)\n"
+"\n"
+"Output: one line per check, starting with PASS, WARN, FAIL or INFO, then a\n"
+"line \"RESULT pass=N warn=N fail=N\". Scripts may rely on these keywords.\n"
+"\n"
+"Exit status:\n"
+"  0  no FAIL\n"
+"  1  at least one FAIL\n"
+"  2  usage error\n"
+"  3  this is not a MacBook9,1\n"
+"\n"
+"Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub"
+msgstr ""
+"Aufruf: macbook91-hw-verify [--deep] [--color=WHEN]\n"
+"\n"
+"Prüfen, ob die Hardware-Korrekturen für ein Apple MacBook9,1 eingerichtet\n"
+"sind und wirken. Nur lesend; als root kommt das NVMe-Gesundheitsprotokoll dazu.\n"
+"\n"
+"Beispiele:\n"
+"  macbook91-hw-verify\n"
+"      dieses Paket und der Zustand des Rechners\n"
+"  macbook91-hw-verify --deep\n"
+"      zusätzlich die Prüfwerkzeuge der Audio-, Kamera- und WLAN-Pakete\n"
+"  macbook91-hw-verify | grep -v '^PASS'\n"
+"      nur, was einen Blick braucht\n"
+"\n"
+"Optionen:\n"
+"      --deep         zusätzlich die Prüfwerkzeuge der Treiberpakete ausführen\n"
+"      --color=WHEN   die Schlüsselwörter einfärben: auto, always oder never\n"
+"      --no-color     wie --color=never\n"
+"  -h, --help         diese Hilfe anzeigen\n"
+"  -V, --version      die Version anzeigen\n"
+"\n"
+"Umgebung:\n"
+"  NO_COLOR                     nicht leer: keine Farbe\n"
+"  FORCE_COLOR                  nicht leer und nicht 0: Farbe auch ohne Terminal\n"
+"  MACBOOK91_HW_VERIFY_COLOR    auto, always oder never (--color hat Vorrang)\n"
+"\n"
+"Ausgabe: eine Zeile je Prüfung, beginnend mit PASS, WARN, FAIL oder INFO, dann\n"
+"eine Zeile \"RESULT pass=N warn=N fail=N\". Skripte dürfen sich auf diese\n"
+"Schlüsselwörter verlassen.\n"
+"\n"
+"Exit-Status:\n"
+"  0  kein FAIL\n"
+"  1  mindestens ein FAIL\n"
+"  2  falsche Verwendung\n"
+"  3  dies ist kein MacBook9,1\n"
+"\n"
+"Doku und Fehlerberichte: https://github.com/Weegee/macbook91-hw-fixes-pub"
+
+#, sh-printf-format
+msgid "--color expects auto, always or never, not '%s'"
+msgstr "--color erwartet auto, always oder never, nicht '%s'"
+
+#, sh-printf-format
+msgid "unexpected argument '%s'"
+msgstr "unerwartetes Argument '%s'"
+
+#, sh-printf-format
+msgid "unknown option '%s'"
+msgstr "unbekannte Option '%s'"
+
+#, sh-printf-format
+msgid "this machine is '%s %s', not an Apple MacBook9,1; nothing to check"
+msgstr "Dieser Rechner ist '%s %s', kein Apple MacBook9,1; es gibt nichts zu prüfen"
+
+msgid "dmi: Apple MacBook9,1"
+msgstr "dmi: Apple MacBook9,1"
+
+#, sh-printf-format
+msgid "package: %s"
+msgstr "Paket: %s"
+
+#, sh-printf-format
+msgid "package: %s not installed (optional, a separate package)"
+msgstr "Paket: %s nicht installiert (optional, ein eigenes Paket)"
+
+#, sh-printf-format
+msgid "dkms: %s installed for %s"
+msgstr "dkms: %s ist für %s installiert"
+
+#, sh-printf-format
+msgid "dkms: %s not installed for the running kernel %s"
+msgstr "dkms: %s ist für den laufenden Kernel %s nicht installiert"
+
+#, sh-printf-format
+msgid "dkms: macbook91-applesmc installed for %s"
+msgstr "dkms: macbook91-applesmc ist für %s installiert"
+
+#, sh-printf-format
+msgid "dkms: macbook91-applesmc not installed for the running kernel %s"
+msgstr "dkms: macbook91-applesmc ist für den laufenden Kernel %s nicht installiert"
+
+#, sh-printf-format
+msgid "dkms: macbook91-applesmc not built: %s"
+msgstr "dkms: macbook91-applesmc nicht gebaut: %s"
+
+#, sh-printf-format
+msgid "dkms: %s"
+msgstr "dkms: %s"
+
+#, sh-printf-format
+msgid "charge limit: BAT0 charge_control_end_threshold %s %% (SMC key BCLM)"
+msgstr "Ladegrenze: BAT0 charge_control_end_threshold %s %% (SMC-Schlüssel BCLM)"
+
+msgid "charge limit: BAT0 has no charge_control_end_threshold (reboot, or: sudo modprobe -r applesmc && sudo modprobe applesmc)"
+msgstr "Ladegrenze: BAT0 hat kein charge_control_end_threshold (neu starten oder: sudo modprobe -r applesmc && sudo modprobe applesmc)"
+
+#, sh-printf-format
+msgid "charge limit: %s offers charge_control_end_threshold %s %% from the kernel's own SMC driver, not from this package (not checked)"
+msgstr "Ladegrenze: %s bietet charge_control_end_threshold %s %% über den SMC-Treiber des Kernels, nicht über dieses Paket (nicht geprüft)"
+
+#, sh-printf-format
+msgid "charge limit: this package's charge limit is not built for kernel %s; a limit set earlier presumably stays in the SMC; boot the LTS kernel (linux-cachyos-lts) to read or change it"
+msgstr "Ladegrenze: die Ladegrenze dieses Pakets ist für Kernel %s nicht gebaut; eine früher gesetzte Grenze bleibt vermutlich im SMC; den LTS-Kernel (linux-cachyos-lts) starten, um sie zu lesen oder zu ändern"
+
+msgid "smc: applesmc and macsmc_acpi are both loaded and drive the SMC without a common lock (see /usr/share/doc/macbook91-hw-fixes/docs/kernel-series.md)"
+msgstr "smc: applesmc und macsmc_acpi sind beide geladen und steuern den SMC ohne gemeinsame Sperre (siehe /usr/share/doc/macbook91-hw-fixes/docs/kernel-series.md)"
+
+#, sh-printf-format
+msgid "migration: %s %s"
+msgstr "Migration: %s %s"
+
+#, sh-printf-format
+msgid "migration: %s pending (run: sudo macbook91-hw-migrate apply)"
+msgstr "Migration: %s steht aus (ausführen: sudo macbook91-hw-migrate apply)"
+
+#, sh-printf-format
+msgid "migration: %s not applied (optional)"
+msgstr "Migration: %s nicht angewendet (optional)"
+
+#, sh-printf-format
+msgid "migration: %s stopped half-way (run: sudo macbook91-hw-migrate rollback %s)"
+msgstr "Migration: %s blieb auf halbem Weg stehen (ausführen: sudo macbook91-hw-migrate rollback %s)"
+
+#, sh-printf-format
+msgid "migration: %s found content it does not know; left alone, check by hand"
+msgstr "Migration: %s hat unbekannten Inhalt gefunden; unverändert gelassen, von Hand prüfen"
+
+#, sh-printf-format
+msgid "migration: %s not supported on this boot setup"
+msgstr "Migration: %s wird bei diesem Startaufbau nicht unterstützt"
+
+#, sh-printf-format
+msgid "migration: %s status failed"
+msgstr "Migration: %s status ist fehlgeschlagen"
+
+msgid "backlight: intel_backlight and acpi_video0 both registered; desktops may drive the wrong one"
+msgstr "Hintergrundbeleuchtung: intel_backlight und acpi_video0 sind beide angemeldet; Desktops steuern womöglich die falsche"
+
+#, sh-printf-format
+msgid "backlight: native intel_backlight, %s levels, 0 switches the backlight off"
+msgstr "Hintergrundbeleuchtung: natives intel_backlight, %s Stufen, 0 schaltet die Beleuchtung aus"
+
+#, sh-printf-format
+msgid "backlight: macbook91_backlight drives it in %s perceptual (CIE L*) levels"
+msgstr "Hintergrundbeleuchtung: macbook91_backlight steuert sie in %s wahrnehmungsgerechten (CIE L*) Stufen"
+
+msgid "backlight: macbook91_backlight missing, desktops step intel_backlight linearly (run: sudo modprobe macbook91_backlight)"
+msgstr "Hintergrundbeleuchtung: macbook91_backlight fehlt, Desktops stufen intel_backlight linear (ausführen: sudo modprobe macbook91_backlight)"
+
+#, sh-printf-format
+msgid "backlight: intel_backlight has only %s as maximum"
+msgstr "Hintergrundbeleuchtung: intel_backlight hat nur %s als Maximum"
+
+msgid "backlight: acpi_backlight=native is on the command line but acpi_video0 is in use"
+msgstr "Hintergrundbeleuchtung: acpi_backlight=native steht auf der Kommandozeile, aber acpi_video0 ist in Gebrauch"
+
+#, sh-printf-format
+msgid "backlight: acpi_video0 (0..90 %%, 91 levels); acpi_backlight=native takes effect after a reboot"
+msgstr "Hintergrundbeleuchtung: acpi_video0 (0 bis 90 %%, 91 Stufen); acpi_backlight=native gilt nach einem Neustart"
+
+#, sh-printf-format
+msgid "backlight: acpi_video0 reaches only 90 %% in 91 levels (run: sudo macbook91-hw-migrate apply, then reboot)"
+msgstr "Hintergrundbeleuchtung: acpi_video0 erreicht nur 90 %% in 91 Stufen (ausführen: sudo macbook91-hw-migrate apply, dann neu starten)"
+
+msgid "backlight: no backlight device"
+msgstr "Hintergrundbeleuchtung: kein Gerät gefunden"
+
+#, sh-printf-format
+msgid "sleep: mem_sleep '%s', suspend_stats success=%s fail=%s"
+msgstr "Ruhezustand: mem_sleep '%s', suspend_stats success=%s fail=%s"
+
+#, sh-printf-format
+msgid "sleep: %s failed suspend attempt this boot, last: %s %s"
+msgid_plural "sleep: %s failed suspend attempts this boot, last: %s %s"
+msgstr[0] "Ruhezustand: %s fehlgeschlagener Versuch seit dem Start, zuletzt: %s %s"
+msgstr[1] "Ruhezustand: %s fehlgeschlagene Versuche seit dem Start, zuletzt: %s %s"
+
+msgid "wakeup: LID0 enabled"
+msgstr "Aufwecken: LID0 aktiv"
+
+msgid "wakeup: LID0 is not enabled; opening the lid will not wake the machine"
+msgstr "Aufwecken: LID0 ist nicht aktiv; Aufklappen weckt den Rechner nicht"
+
+msgid "wakeup: SPIT enabled (keyboard and touchpad cannot wake the machine; the power button does)"
+msgstr "Aufwecken: SPIT aktiv (Tastatur und Touchpad wecken den Rechner nicht; der Einschaltknopf tut es)"
+
+msgid "wakeup: SPIT disabled (keyboard and touchpad cannot wake the machine either way; the power button does)"
+msgstr "Aufwecken: SPIT inaktiv (Tastatur und Touchpad wecken den Rechner auch so nicht; der Einschaltknopf tut es)"
+
+msgid "sleep: hook macbook91-lid-wake switches LID0 wake off for open-lid suspend"
+msgstr "Ruhezustand: der Hook macbook91-lid-wake schaltet LID0 beim Ruhezustand mit offenem Deckel ab"
+
+msgid "sleep: no lid hook; after a lid cycle every open-lid suspend wakes again at once (reinstall macbook91-hw-fixes)"
+msgstr "Ruhezustand: kein Deckel-Hook; nach einem Zuklappen weckt jeder Ruhezustand mit offenem Deckel sofort wieder auf (macbook91-hw-fixes neu installieren)"
+
+msgid "pcie: pcie_aspm=force overrides the firmware's 'ASPM not supported' and is suspected in hard freezes (remove it from /etc/default/limine, run sudo limine-mkinitcpio, reboot)"
+msgstr "pcie: pcie_aspm=force übergeht das 'ASPM not supported' der Firmware und steht im Verdacht, harte Abstürze auszulösen (aus /etc/default/limine entfernen, sudo limine-mkinitcpio ausführen, neu starten)"
+
+#, sh-printf-format
+msgid "nvme: Apple 106b:2003 at %s bound to nvme"
+msgstr "nvme: Apple 106b:2003 bei %s ist an nvme gebunden"
+
+msgid "nvme: Apple 106b:2003 not found or not bound to nvme"
+msgstr "nvme: Apple 106b:2003 nicht gefunden oder nicht an nvme gebunden"
+
+msgid "nvme: d3cold_allowed=0, its root port stays in D0 during suspend"
+msgstr "nvme: d3cold_allowed=0, sein Root-Port bleibt im Ruhezustand in D0"
+
+#, sh-printf-format
+msgid "nvme: d3cold_allowed=%s; the root port may enter D3 during suspend (udev rule 60-macbook91-nvme-d3cold.rules missing or not applied)"
+msgstr "nvme: d3cold_allowed=%s; der Root-Port kann im Ruhezustand in D3 gehen (udev-Regel 60-macbook91-nvme-d3cold.rules fehlt oder ist nicht angewendet)"
+
+msgid "unreadable"
+msgstr "nicht lesbar"
+
+#, sh-printf-format
+msgid "nvme: kernel journal not readable as %s; run as root for this check"
+msgstr "nvme: Kernel-Journal als %s nicht lesbar; für diese Prüfung als root ausführen"
+
+msgid "nvme: no kernel errors this boot"
+msgstr "nvme: keine Kernel-Fehler seit dem Start"
+
+#, sh-printf-format
+msgid "nvme: %s kernel error line this boot (journalctl -k -b -p err)"
+msgid_plural "nvme: %s kernel error lines this boot (journalctl -k -b -p err)"
+msgstr[0] "nvme: %s Kernel-Fehlerzeile seit dem Start (journalctl -k -b -p err)"
+msgstr[1] "nvme: %s Kernel-Fehlerzeilen seit dem Start (journalctl -k -b -p err)"
+
+#, sh-printf-format
+msgid "keyboard: applespi bound (iso_layout=%s, fnmode=%s)"
+msgstr "Tastatur: applespi gebunden (iso_layout=%s, fnmode=%s)"
+
+msgid "keyboard: applespi is not bound to spi-APP000D:00"
+msgstr "Tastatur: applespi ist nicht an spi-APP000D:00 gebunden"
+
+#, sh-printf-format
+msgid "keyboard: keymap '%s' suggests an ISO keyboard but applespi iso_layout is off, so ^ and < are swapped (run: sudo macbook91-hw-migrate apply keyboard-iso)"
+msgstr "Tastatur: die Belegung '%s' deutet auf eine ISO-Tastatur, aber iso_layout von applespi ist aus; ^ und < sind daher vertauscht (ausführen: sudo macbook91-hw-migrate apply keyboard-iso)"
+
+#, sh-printf-format
+msgid "keyboard light: spi::kbd_backlight 0..%s"
+msgstr "Tastaturbeleuchtung: spi::kbd_backlight 0 bis %s"
+
+msgid "keyboard light: spi::kbd_backlight missing"
+msgstr "Tastaturbeleuchtung: spi::kbd_backlight fehlt"
+
+#, sh-printf-format
+msgid "hibernate: resume device %s offset %s"
+msgstr "Ruhezustand auf Platte: Fortsetzungsgerät %s, Offset %s"
+
+msgid "hibernate: no resume device configured"
+msgstr "Ruhezustand auf Platte: kein Fortsetzungsgerät eingerichtet"
+
+msgid ""
+"Usage: macbook91-hw-migrate [COMMAND] [ID...]\n"
+"\n"
+"Set the kernel parameter the package relies on and, when named, two optional\n"
+"settings on an Apple MacBook9,1. Every change is backed up and reversible.\n"
+"\n"
+"Examples:\n"
+"  macbook91-hw-migrate\n"
+"      what each step finds now\n"
+"  macbook91-hw-migrate plan\n"
+"      what apply would change\n"
+"  sudo macbook91-hw-migrate apply\n"
+"      apply the pending default step\n"
+"  sudo macbook91-hw-migrate rollback hibernate\n"
+"      undo one step\n"
+"\n"
+"Commands:\n"
+"  status             show what each step finds now (default)\n"
+"  plan               show what apply would change; changes nothing\n"
+"  apply [ID...]      apply the pending default steps, or the named ones (root)\n"
+"  rollback [ID...]   undo applied steps, newest first (root)\n"
+"\n"
+"Steps: backlight-native (default), keyboard-iso, hibernate (both optional)\n"
+"\n"
+"Options:\n"
+"      --help all   the full help: steps, output format, all exit statuses\n"
+"  -h, --help       show this help\n"
+"  -V, --version    show the version\n"
+"\n"
+"Files:\n"
+"  /var/lib/macbook91-hw-fixes   records and backups of the applied steps\n"
+"\n"
+"Exit status:\n"
+"  0  done      1  a step failed or no root      2  usage error\n"
+"  3  this is not a MacBook9,1\n"
+"\n"
+"Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub"
+msgstr ""
+"Aufruf: macbook91-hw-migrate [COMMAND] [ID...]\n"
+"\n"
+"Den Kernel-Parameter setzen, auf den sich das Paket stützt, und auf Wunsch zwei\n"
+"optionale Einstellungen an einem Apple MacBook9,1. Jede Änderung wird gesichert\n"
+"und lässt sich zurücknehmen.\n"
+"\n"
+"Beispiele:\n"
+"  macbook91-hw-migrate\n"
+"      was jeder Schritt jetzt vorfindet\n"
+"  macbook91-hw-migrate plan\n"
+"      was apply ändern würde\n"
+"  sudo macbook91-hw-migrate apply\n"
+"      den ausstehenden Standardschritt anwenden\n"
+"  sudo macbook91-hw-migrate rollback hibernate\n"
+"      einen Schritt zurücknehmen\n"
+"\n"
+"Befehle:\n"
+"  status             zeigen, was jeder Schritt jetzt vorfindet (Vorgabe)\n"
+"  plan               zeigen, was apply ändern würde; ändert nichts\n"
+"  apply [ID...]      die ausstehenden Standardschritte oder die genannten anwenden (root)\n"
+"  rollback [ID...]   angewendete Schritte zurücknehmen, den neuesten zuerst (root)\n"
+"\n"
+"Schritte: backlight-native (Standard), keyboard-iso, hibernate (beide optional)\n"
+"\n"
+"Optionen:\n"
+"      --help all   die volle Hilfe: Schritte, Ausgabeformat, alle Exit-Status\n"
+"  -h, --help       diese Hilfe anzeigen\n"
+"  -V, --version    die Version anzeigen\n"
+"\n"
+"Dateien:\n"
+"  /var/lib/macbook91-hw-fixes   Aufzeichnungen und Sicherungen der angewendeten Schritte\n"
+"\n"
+"Exit-Status:\n"
+"  0  erledigt      1  ein Schritt ist fehlgeschlagen oder kein root      2  falsche Verwendung\n"
+"  3  dies ist kein MacBook9,1\n"
+"\n"
+"Doku und Fehlerberichte: https://github.com/Weegee/macbook91-hw-fixes-pub"
+
+msgid ""
+"Usage: macbook91-hw-migrate [COMMAND] [ID...]\n"
+"\n"
+"Set the kernel parameter the package relies on and, when named, two optional\n"
+"settings on an Apple MacBook9,1. Every change is backed up, recorded and\n"
+"reversible. A file is only changed when it has the shape this tool expects;\n"
+"anything else is reported as \"foreign\" and left alone.\n"
+"\n"
+"Examples:\n"
+"  macbook91-hw-migrate\n"
+"      what each step finds now\n"
+"  macbook91-hw-migrate plan\n"
+"      what apply would change\n"
+"  sudo macbook91-hw-migrate apply\n"
+"      apply the pending default step\n"
+"  sudo macbook91-hw-migrate apply keyboard-iso\n"
+"      an optional step, only when named\n"
+"  sudo macbook91-hw-migrate rollback hibernate\n"
+"      undo one step\n"
+"\n"
+"Commands:\n"
+"  status             show what each step finds now (default)\n"
+"  plan               show what apply would change; changes nothing\n"
+"  apply [ID...]      apply the pending default steps, or the named ones (root)\n"
+"  rollback [ID...]   undo applied steps, newest first (root)\n"
+"\n"
+"Steps:\n"
+"  backlight-native   kernel parameter acpi_backlight=native (default)\n"
+"  keyboard-iso       applespi iso_layout=1 for ISO keyboards (optional)\n"
+"  hibernate          swap file on the Btrfs subvolume @swap behind zram, with\n"
+"                     resume= and resume_offset= on the command line (optional)\n"
+"\n"
+"Output of status: one line per step, \"ID  STATE  description\" without a\n"
+"header, for scripts. STATE is applied, partial, pending, optional, done,\n"
+"foreign or unsupported. Output of plan: \"would apply ID: description\".\n"
+"\n"
+"Options:\n"
+"  -h, --help       show this help\n"
+"  -V, --version    show the version\n"
+"\n"
+"Files:\n"
+"  /var/lib/macbook91-hw-fixes   records and backups of the applied steps\n"
+"\n"
+"Exit status:\n"
+"  0  done (also when there was nothing to do)\n"
+"  1  a step failed, or apply or rollback without root; also apply of a named\n"
+"     step that is \"foreign\" or \"unsupported\" and was therefore not applied\n"
+"  2  usage error\n"
+"  3  this is not a MacBook9,1\n"
+"\n"
+"Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub"
+msgstr ""
+"Aufruf: macbook91-hw-migrate [COMMAND] [ID...]\n"
+"\n"
+"Den Kernel-Parameter setzen, auf den sich das Paket stützt, und auf Wunsch zwei\n"
+"optionale Einstellungen an einem Apple MacBook9,1. Jede Änderung wird\n"
+"gesichert, aufgezeichnet und lässt sich zurücknehmen. Eine Datei wird nur\n"
+"geändert, wenn sie die Form hat, die dieses Werkzeug erwartet; alles andere\n"
+"wird als \"foreign\" gemeldet und unberührt gelassen.\n"
+"\n"
+"Beispiele:\n"
+"  macbook91-hw-migrate\n"
+"      was jeder Schritt jetzt vorfindet\n"
+"  macbook91-hw-migrate plan\n"
+"      was apply ändern würde\n"
+"  sudo macbook91-hw-migrate apply\n"
+"      den ausstehenden Standardschritt anwenden\n"
+"  sudo macbook91-hw-migrate apply keyboard-iso\n"
+"      ein optionaler Schritt, nur wenn er genannt wird\n"
+"  sudo macbook91-hw-migrate rollback hibernate\n"
+"      einen Schritt zurücknehmen\n"
+"\n"
+"Befehle:\n"
+"  status             zeigen, was jeder Schritt jetzt vorfindet (Vorgabe)\n"
+"  plan               zeigen, was apply ändern würde; ändert nichts\n"
+"  apply [ID...]      die ausstehenden Standardschritte oder die genannten anwenden (root)\n"
+"  rollback [ID...]   angewendete Schritte zurücknehmen, den neuesten zuerst (root)\n"
+"\n"
+"Schritte:\n"
+"  backlight-native   Kernel-Parameter acpi_backlight=native (Standard)\n"
+"  keyboard-iso       applespi iso_layout=1 für ISO-Tastaturen (optional)\n"
+"  hibernate          Auslagerungsdatei auf dem Btrfs-Subvolume @swap hinter zram, mit\n"
+"                     resume= und resume_offset= auf der Kommandozeile (optional)\n"
+"\n"
+"Ausgabe von status: eine Zeile je Schritt, \"ID  STATE  description\" ohne\n"
+"Kopfzeile, für Skripte. STATE ist applied, partial, pending, optional, done,\n"
+"foreign oder unsupported und bleibt in jeder Sprache englisch. Ausgabe von\n"
+"plan: \"would apply ID: description\", ebenfalls unübersetzt.\n"
+"\n"
+"Optionen:\n"
+"  -h, --help       diese Hilfe anzeigen\n"
+"  -V, --version    die Version anzeigen\n"
+"\n"
+"Dateien:\n"
+"  /var/lib/macbook91-hw-fixes   Aufzeichnungen und Sicherungen der angewendeten Schritte\n"
+"\n"
+"Exit-Status:\n"
+"  0  erledigt (auch wenn nichts zu tun war)\n"
+"  1  ein Schritt ist fehlgeschlagen, oder apply oder rollback ohne root; auch\n"
+"     apply eines genannten Schritts, der \"foreign\" oder \"unsupported\" ist und\n"
+"     deshalb nicht angewendet wurde\n"
+"  2  falsche Verwendung\n"
+"  3  dies ist kein MacBook9,1\n"
+"\n"
+"Doku und Fehlerberichte: https://github.com/Weegee/macbook91-hw-fixes-pub"
+
+msgid "optional: applespi iso_layout=1 for ISO keyboards (German and most European layouts; without it ^ and < are swapped; the driver cannot detect the layout)"
+msgstr "optional: applespi iso_layout=1 für ISO-Tastaturen (deutsche und die meisten europäischen Belegungen; ohne vertauscht sich ^ und <; der Treiber erkennt die Belegung nicht)"
+
+#, sh-printf-format
+msgid "kernel parameter %s in /etc/default/limine (acpi_video0 reaches only 90 %% in 91 steps; native: full range, 0 = off)"
+msgstr "Kernel-Parameter %s in /etc/default/limine (acpi_video0 erreicht nur 90 %% in 91 Stufen; nativ: voller Bereich, 0 = aus)"
+
+msgid "optional: swap file /swap/swapfile on subvolume @swap (priority below zram), resume= and resume_offset= for hibernation"
+msgstr "optional: Auslagerungsdatei /swap/swapfile auf dem Subvolume @swap (Priorität unter zram), resume= und resume_offset= für den Ruhezustand auf Platte"
+
+#, sh-printf-format
+msgid "%s failed; %s removed"
+msgstr "%s fehlgeschlagen; %s entfernt"
+
+msgid "  active now, including the passphrase prompt from the next boot on"
+msgstr "  jetzt aktiv, auch bei der Passwortabfrage ab dem nächsten Start"
+
+#, sh-printf-format
+msgid "editing the command line did not change exactly one line; %s is unchanged"
+msgstr "Das Bearbeiten der Kommandozeile hat nicht genau eine Zeile geändert; %s bleibt unverändert"
+
+#, sh-printf-format
+msgid "%s failed; /etc/default/limine restored"
+msgstr "%s fehlgeschlagen; /etc/default/limine wiederhergestellt"
+
+msgid "  takes effect at the next boot"
+msgstr "  gilt ab dem nächsten Start"
+
+msgid "subvolume @swap already exists; leaving it"
+msgstr "Subvolume @swap existiert schon; es bleibt unberührt"
+
+#, sh-printf-format
+msgid "  swap file %s GiB active; resume takes effect at the next boot"
+msgstr "  Auslagerungsdatei mit %s GiB aktiv; das Fortsetzen gilt ab dem nächsten Start"
+
+#, sh-printf-format
+msgid "%s changed since apply; leaving it"
+msgstr "%s hat sich seit apply geändert; die Datei bleibt unberührt"
+
+#, sh-printf-format
+msgid "rolled back: %s"
+msgstr "zurückgenommen: %s"
+
+#, sh-printf-format
+msgid "this machine is '%s %s', not an Apple MacBook9,1; nothing to do"
+msgstr "Dieser Rechner ist '%s %s', kein Apple MacBook9,1; es gibt nichts zu tun"
+
+#, sh-printf-format
+msgid "Run: sudo %s %s"
+msgstr "Ausführen: sudo %s %s"
+
+#, sh-printf-format
+msgid "unknown step '%s' (valid: %s)"
+msgstr "unbekannter Schritt '%s' (gültig: %s)"
+
+#, sh-printf-format
+msgid "interrupted; check the state: %s status"
+msgstr "abgebrochen; den Stand prüfen: %s status"
+
+#, sh-printf-format
+msgid "%s takes no step IDs (got '%s')"
+msgstr "%s nimmt keine Schritt-IDs (erhalten: '%s')"
+
+#, sh-printf-format
+msgid "apply %s"
+msgstr "wende an: %s"
+
+#, sh-printf-format
+msgid "skip %s: already applied"
+msgstr "übersprungen %s: schon angewendet"
+
+#, sh-printf-format
+msgid "skip %s: nothing to do"
+msgstr "übersprungen %s: nichts zu tun"
+
+#, sh-printf-format
+msgid "step %s: an earlier apply stopped half-way; run first: sudo %s rollback %s"
+msgstr "Schritt %s: ein früheres apply blieb auf halbem Weg stehen; zuerst ausführen: sudo %s rollback %s"
+
+msgid "content not recognised, left as it is"
+msgstr "Inhalt nicht erkannt, unverändert gelassen"
+
+msgid "not supported on this system"
+msgstr "auf diesem System nicht unterstützt"
+
+#, sh-printf-format
+msgid "step %s not applied: %s"
+msgstr "Schritt %s nicht angewendet: %s"
+
+#, sh-printf-format
+msgid "Check the state:  %s status"
+msgstr "Stand prüfen:  %s status"
+
+#, sh-printf-format
+msgid "skip %s: %s"
+msgstr "übersprungen %s: %s"
+
+#, sh-printf-format
+msgid "nothing to roll back: %s"
+msgstr "nichts zurückzunehmen: %s"
+
+msgid "nothing to roll back"
+msgstr "nichts zurückzunehmen"
+
+#, sh-printf-format
+msgid "unknown command '%s' (valid: status, plan, apply, rollback)"
+msgstr "unbekannter Befehl '%s' (gültig: status, plan, apply, rollback)"
+
+msgid ""
+"Usage: kernel-series (--applesmc RELEASE | --backlight RELEASE | --hook)\n"
+"       [--src-root DIR] [--modules-root DIR]\n"
+"\n"
+"Say which Linux kernel series the two DKMS modules of macbook91-hw-fixes cover.\n"
+"Used by the pacman hook, the install scriptlet and macbook91-hw-verify; it is\n"
+"not meant to be run by hand.\n"
+"\n"
+"Examples:\n"
+"  kernel-series --applesmc 6.18.55-2-cachyos-lts\n"
+"      is there a charge limit source for this kernel?\n"
+"  kernel-series --backlight 7.3.0-4-cachyos\n"
+"      is the backlight module tested on this kernel?\n"
+"  kernel-series --hook\n"
+"      check every installed kernel\n"
+"\n"
+"Options:\n"
+"      --applesmc RELEASE    exit 0 if RELEASE is of a series with a patched\n"
+"                            applesmc source, 1 if not; the reason on stdout\n"
+"      --backlight RELEASE   exit 0 if RELEASE is of a tested series, 1 if not;\n"
+"                            a sentence on stdout\n"
+"      --hook                warn on stderr about every installed kernel that\n"
+"                            the modules do not cover or DKMS did not build\n"
+"                            them for; always exits 0\n"
+"      --src-root DIR        where the DKMS trees are (default /usr/src)\n"
+"      --modules-root DIR    where the kernels are (default /usr/lib/modules)\n"
+"  -h, --help                show this help\n"
+"  -V, --version             show the version\n"
+"\n"
+"Exit status:\n"
+"  0  covered (or --hook finished, whatever it found)\n"
+"  1  not covered, or no installed DKMS tree of this version\n"
+"  2  usage error\n"
+"\n"
+"Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub"
+msgstr ""
+"Aufruf: kernel-series (--applesmc RELEASE | --backlight RELEASE | --hook)\n"
+"       [--src-root DIR] [--modules-root DIR]\n"
+"\n"
+"Sagen, welche Linux-Kernel-Serien die beiden DKMS-Module von macbook91-hw-fixes\n"
+"abdecken. Der Pacman-Hook, das Installationsskript und macbook91-hw-verify\n"
+"nutzen es; es ist nicht dafür gedacht, von Hand aufgerufen zu werden.\n"
+"\n"
+"Beispiele:\n"
+"  kernel-series --applesmc 6.18.55-2-cachyos-lts\n"
+"      gibt es einen Quelltext für die Ladegrenze dieses Kernels?\n"
+"  kernel-series --backlight 7.3.0-4-cachyos\n"
+"      ist das Backlight-Modul auf diesem Kernel getestet?\n"
+"  kernel-series --hook\n"
+"      jeden installierten Kernel prüfen\n"
+"\n"
+"Optionen:\n"
+"      --applesmc RELEASE    Exit 0, wenn RELEASE zu einer Serie mit gepatchtem\n"
+"                            applesmc-Quelltext gehört, sonst 1; der Grund auf stdout\n"
+"      --backlight RELEASE   Exit 0, wenn RELEASE zu einer getesteten Serie gehört,\n"
+"                            sonst 1; ein Satz auf stdout\n"
+"      --hook                auf stderr vor jedem installierten Kernel warnen, den\n"
+"                            die Module nicht abdecken oder für den DKMS sie nicht\n"
+"                            gebaut hat; Exit immer 0\n"
+"      --src-root DIR        wo die DKMS-Bäume liegen (Vorgabe /usr/src)\n"
+"      --modules-root DIR    wo die Kernel liegen (Vorgabe /usr/lib/modules)\n"
+"  -h, --help                diese Hilfe anzeigen\n"
+"  -V, --version             die Version anzeigen\n"
+"\n"
+"Exit-Status:\n"
+"  0  abgedeckt (oder --hook ist fertig, was immer er fand)\n"
+"  1  nicht abgedeckt, oder kein installierter DKMS-Baum dieser Version\n"
+"  2  falsche Verwendung\n"
+"\n"
+"Doku und Fehlerberichte: https://github.com/Weegee/macbook91-hw-fixes-pub"
+
+#, sh-printf-format
+msgid "%s needs a kernel release"
+msgstr "%s braucht eine Kernel-Version"
+
+msgid "--src-root needs a directory"
+msgstr "--src-root braucht ein Verzeichnis"
+
+msgid "--modules-root needs a directory"
+msgstr "--modules-root braucht ein Verzeichnis"
+
+msgid "no mode given: use --applesmc RELEASE, --backlight RELEASE or --hook"
+msgstr "keine Betriebsart angegeben: --applesmc VERSION, --backlight VERSION oder --hook verwenden"
+
+#, sh-printf-format
+msgid "no installed applesmc source tree, %s"
+msgstr "kein installierter applesmc-Quellbaum, %s"
+
+#, sh-printf-format
+msgid "cannot read the list of tested backlight series, %s"
+msgstr "Die Liste der getesteten Backlight-Serien lässt sich nicht lesen, %s"
+
+#, sh-printf-format
+msgid "malformed series '%s' in %s"
+msgstr "ungültige Serie '%s' in %s"
+
+msgid "warning"
+msgstr "Warnung"
+
+#, sh-printf-format
+msgid "%s is not built for kernel %s"
+msgstr "%s ist für Kernel %s nicht gebaut"
+
+#, sh-printf-format
+msgid "Check that the headers of this kernel are installed, then run: sudo dkms autoinstall -k %s"
+msgstr "Prüfen, ob die Header dieses Kernels installiert sind, dann ausführen: sudo dkms autoinstall -k %s"
+
+#, sh-printf-format
+msgid "kernel %s (Linux %s) is not a series macbook91-applesmc has a source for (%s), so the charge limit of this package is not built for it."
+msgstr "Kernel %s (Linux %s) gehört zu keiner Serie, für die macbook91-applesmc einen Quelltext hat (%s); die Ladegrenze dieses Pakets ist dafür nicht gebaut."
+
+msgid "of unknown series"
+msgstr "einer unbekannten Serie"
+
+msgid "none"
+msgstr "keine"
+
+msgid "This kernel brings its own Apple SMC driver, macsmc-acpi, in place of applesmc; its macsmc-power may offer a charge limit of its own (not checked by this package)."
+msgstr "Dieser Kernel bringt statt applesmc einen eigenen Apple-SMC-Treiber mit, macsmc-acpi; sein macsmc-power bietet womöglich eine eigene Ladegrenze (von diesem Paket nicht geprüft)."
+
+msgid "This kernel runs its own applesmc, which has no charge limit."
+msgstr "Dieser Kernel nutzt sein eigenes applesmc, das keine Ladegrenze hat."
+
+msgid "This kernel has no Apple SMC driver (neither applesmc nor macsmc-acpi)."
+msgstr "Dieser Kernel hat keinen Apple-SMC-Treiber (weder applesmc noch macsmc-acpi)."
+
+msgid "A limit set earlier presumably stays in the SMC. To read or change it with this package, boot the LTS kernel (linux-cachyos-lts)."
+msgstr "Eine früher gesetzte Grenze bleibt vermutlich im SMC. Um sie mit diesem Paket zu lesen oder zu ändern, den LTS-Kernel (linux-cachyos-lts) starten."
+
+#, sh-printf-format
+msgid "macbook91_backlight is built for kernel %s but not tested on Linux %s (tested: %s); if the brightness misbehaves, boot the LTS kernel (linux-cachyos-lts)"
+msgstr "macbook91_backlight ist für Kernel %s gebaut, aber nicht auf Linux %s getestet (getestet: %s); spielt die Helligkeit verrückt, den LTS-Kernel (linux-cachyos-lts) starten"
+
+#, sh-printf-format
+msgid "kernel %s is of Linux %s, a series macbook91-applesmc has a source for (%s)"
+msgstr "Kernel %s gehört zu Linux %s, einer Serie, für die macbook91-applesmc einen Quelltext hat (%s)"
+
+#, sh-printf-format
+msgid "macbook91_backlight is tested on Linux %s (tested: %s)"
+msgstr "macbook91_backlight ist auf Linux %s getestet (getestet: %s)"
+
+msgid "note"
+msgstr "Hinweis"

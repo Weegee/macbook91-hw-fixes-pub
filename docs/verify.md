@@ -1,5 +1,7 @@
 # Check the state of the machine
 
+[Deutsch](de/verify.md)
+
 ```fish
 macbook91-hw-verify
 ```
@@ -47,6 +49,8 @@ Both warnings reported the missing charge limit on kernel 7.3.3, before Linux 7.
   Exit 0 without a `FAIL`, 1 with one, 2 on a usage error, 3 on another model.
 - Errors read `program: error: what happened, why, what to do` on stderr; a usage error ends
   with 2 and the line `Help: program --help`.
+- The text after the keyword is translated when a catalog for your language is installed (German:
+  yes; `LANGUAGE` or `LC_ALL` choose it). The keywords and the `RESULT` line never change language.
 - Colour only on a terminal, only on the keywords. `--color=auto|always|never`, `--no-color`
   and the variables `MACBOOK91_HW_VERIFY_COLOR`, `NO_COLOR`, `FORCE_COLOR` set it; the order is
   `--color`, `MACBOOK91_HW_VERIFY_COLOR`, `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb`, a terminal

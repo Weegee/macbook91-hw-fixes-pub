@@ -1,5 +1,7 @@
 # Read and set the charge limit
 
+[Deutsch](de/charge-limit.md)
+
 The DKMS module `macbook91-applesmc` replaces the kernel driver `applesmc` with the same source
 plus a patch of its own. It offers the SMC key `BCLM` as the battery's
 `charge_control_end_threshold`, so you can also set the limit in the Plasma settings (**Power

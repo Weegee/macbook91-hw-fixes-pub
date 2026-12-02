@@ -6,6 +6,7 @@
 #   make install         what macbook91-hw-fixes installs; its package() is
 #                        exactly `make PREFIX=/usr DESTDIR="$pkgdir" install`,
 #                        run from that tarball
+#   make pot / make po   regenerate the message template / merge it into po/*.po
 #   make srcinfo         regenerate packaging/arch/.SRCINFO
 #   make arch-pkg        release build: the tarball's SHA256 must be the one
 #                        pinned in packaging/arch/PKGBUILD
@@ -22,13 +23,23 @@ APPLESMC_PATCH := 0001-applesmc-charge-limit-through-BCLM.patch
 # the relative links in README.md and docs/ work in the installed copy.
 DOCS := docs/install.md docs/migrate.md docs/verify.md docs/brightness.md \
 	docs/charge-limit.md docs/kernel-series.md docs/CHANGELOG.md docs/FINDINGS.md \
+	docs/de/install.md docs/de/migrate.md docs/de/verify.md docs/de/brightness.md \
+	docs/de/charge-limit.md docs/de/kernel-series.md \
 	docs/test-status.json docs/coverage.json docs/entwicklung/README.md
+
+# Translations: po/LANG.po, installed as share/locale/LANG/LC_MESSAGES/NAME.mo
+# (gettext, domain NAME). English is the source text.
+LANGS := de
+# The shell tools and the keywords that mark their translatable texts
+# (gettext, t, nt, PASS, WARN, FAIL, INFO, err, usage_error, die, tsay).
+POT_SOURCES := src/macbook91-hw-verify src/macbook91-hw-migrate src/kernel-series
+POT_KEYWORDS := -kt:1 -knt:1,2 -kPASS:1 -kWARN:1 -kFAIL:1 -kINFO:1 -kerr:1 -kusage_error:1 -kdie:1 -ktsay:1
 
 PREFIX ?= /usr
 DESTDIR ?=
 MAKEPKG_FLAGS ?=
 
-.PHONY: check install dist srcinfo arch-pkg arch-pkg-dev _arch-build
+.PHONY: check install dist srcinfo pot po arch-pkg arch-pkg-dev _arch-build
 
 check:
 	tests/run-tests.sh
@@ -58,10 +69,24 @@ install:
 	sed 's/@PKGVER@/$(VERSION)/' kernel/applesmc/dkms.conf >"$$d/dkms.conf"; \
 	chmod 644 "$$d/dkms.conf"
 	install -Dm644 README.md "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/README.md"
+	install -Dm644 README.de.md "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/README.de.md"
 	for f in $(DOCS); do install -Dm644 "$$f" "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/$$f"; done
+	for l in $(LANGS); do \
+		install -d "$(DESTDIR)$(PREFIX)/share/locale/$$l/LC_MESSAGES"; \
+		msgfmt --check -o "$(DESTDIR)$(PREFIX)/share/locale/$$l/LC_MESSAGES/$(NAME).mo" po/$$l.po; \
+	done
 
 dist:
 	python3 packaging/mkdist.py
+
+# Regenerate the template and merge it into the catalogs (needs gettext).
+pot:
+	xgettext -L Shell --from-code=UTF-8 $(POT_KEYWORDS) --no-location --package-name=$(NAME) \
+		--msgid-bugs-address=https://github.com/Weegee/macbook91-hw-fixes-pub/issues -o - $(POT_SOURCES) 2>/dev/null | \
+		sed 's/charset=CHARSET/charset=UTF-8/' | msggrep -v -K -e '^--$$' -e '^--no-pager$$' - | \
+		sed -e '1,5d' -e '/^#, fuzzy$$/d' | sed -e '1i# SPDX-License-Identifier: GPL-3.0-or-later\n# Message catalog template of $(NAME).\n#' >po/$(NAME).pot
+po: pot
+	for l in $(LANGS); do msgmerge -q --update --no-location po/$$l.po po/$(NAME).pot; done
 
 srcinfo:
 	cd packaging/arch && makepkg --printsrcinfo > .SRCINFO

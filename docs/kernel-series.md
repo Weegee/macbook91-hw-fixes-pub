@@ -1,5 +1,7 @@
 # Kernel series
 
+[Deutsch](de/kernel-series.md)
+
 Supported are the CachyOS LTS kernel (`linux-cachyos-lts`), the default, and the current series
 of `linux-cachyos` where the modules support it. With `linux-cachyos-headers` installed as well,
 DKMS also builds for `linux-cachyos`.

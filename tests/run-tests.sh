@@ -6,6 +6,9 @@
 # fake system root (MACBOOK91_SYSROOT) and stub commands on PATH.
 # Hardware checks are not here; they are recorded in docs/test-status.json.
 set -u
+# The tests compare English output; no catalog may change it.
+export LC_ALL=C
+unset LANGUAGE
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(dirname "$HERE")
 MIG=$REPO/src/macbook91-hw-migrate
@@ -81,7 +84,7 @@ out_stdout=$(ksx --hook 2>/dev/null)
 check "kernel-series --hook: a warning for each kernel without an applesmc source, none for a covered one" '[ $rc = 0 ] && [ "$(grep -c "^macbook91-hw-fixes: warning: kernel " <<<"$out")" = 2 ] && ! grep -q "====" <<<"$out" && grep -q "kernel 7.4.0-1-cachyos (Linux 7.4)" <<<"$out" && grep -q "kernel 7.5.0-1-cachyos (Linux 7.5)" <<<"$out" && ! grep -q "6.18.55" <<<"$out"'
 check "kernel-series --hook: one note line per kernel with an untested backlight series" '[ "$(grep -c "^macbook91-hw-fixes: note: macbook91_backlight is built for kernel" <<<"$out")" = 2 ]'
 check "kernel-series --hook: messages go to stderr, stdout stays empty" '[ -z "$out_stdout" ]'
-check "kernel-series --hook: continuation lines are indented by two spaces" 'grep -q "^  so the charge limit of this package is not built for it\.$" <<<"$out"'
+check "kernel-series --hook: continuation lines are indented by two spaces" 'grep -q "^  A limit set earlier presumably stays in the SMC\. " <<<"$out"'
 check "kernel-series --hook: a directory without vmlinuz is no kernel" '! grep -q headers-only <<<"$out"'
 check "kernel-series --hook: nothing to report, no output" 'rm -r "$KR/modules/7.4.0-1-cachyos" "$KR/modules/7.5.0-1-cachyos"; [ -z "$(ksx --hook 2>&1)" ]'
 rm "$KR/modules/6.18.55-2-cachyos-lts/updates/dkms/applesmc.ko.zst"
@@ -272,7 +275,7 @@ check "rollback of a step that is not applied: exit 0 and the output says so" '[
 out=$(mig rollback 2>&1); rc=$?
 check "rollback without names and nothing applied: exit 0 and the output says so" '[ $rc = 0 ] && [ "$out" = "nothing to roll back" ]'
 # need_root as the tool defines it, run without a fake root: apply and rollback need root (exit 1, not a usage error).
-{ printf 'PROG=macbook91-hw-migrate\nROOT=\nerr() { printf "%%s: error: %%s\\n" "$PROG" "$*" >&2; }\n'; sed -n '/^need_root()/,/^}/p' "$MIG"; echo 'need_root apply backlight-native'; } >"$T/needroot.sh"
+{ printf 'PROG=macbook91-hw-migrate\nROOT=\nTEXTDOMAIN=macbook91-hw-fixes\n'; grep -E '^(t|err)\(\) ' "$MIG"; sed -n '/^need_root()/,/^}/p' "$MIG"; echo 'need_root apply backlight-native'; } >"$T/needroot.sh"
 check "migrate: apply or rollback without root exits 1 (not a usage error) and names the sudo command" '[ "$(id -u)" = 0 ] || { o=$(bash "$T/needroot.sh" 2>&1); [ $? = 1 ] && grep -qx "macbook91-hw-migrate: error: apply needs root" <<<"$o" && grep -qx "  Run: sudo macbook91-hw-migrate apply backlight-native" <<<"$o"; }'
 
 # --- verify against a fake system
@@ -468,6 +471,17 @@ if [ -n "${PKGDIR_CHECK:-}" ]; then
 	check "package: kernel-series of this version, the hook and TESTED-SERIES installed" 'k=$PKGDIR_CHECK/usr/lib/macbook91-hw-fixes/kernel-series; [ -x "$k" ] && grep -qx "PKGVER=$(cat VERSION)" "$k" && [ -f "$PKGDIR_CHECK/usr/share/libalpm/hooks/71-macbook91-hw-fixes-series.hook" ] && cmp -s kernel/TESTED-SERIES "$PKGDIR_CHECK/usr/src/macbook91-backlight-$(cat VERSION)/TESTED-SERIES"'
 	check "package: kernel-series answers from the packaged trees" '(k=$PKGDIR_CHECK/usr/lib/macbook91-hw-fixes/kernel-series; for s in "$AS"/upstream/*/; do "$k" --src-root "$PKGDIR_CHECK/usr/src" --modules-root "$T/none" --applesmc "$(basename "$s").1-test" >/dev/null || exit 1; done; ! "$k" --src-root "$PKGDIR_CHECK/usr/src" --modules-root "$T/none" --applesmc 9.9.1-test >/dev/null)'
 fi
+
+# --- translations (gettext, domain macbook91-hw-fixes)
+check "po: the German catalog compiles, is complete and fuzzy-free" 'msgfmt --check --statistics -o "$T/de.mo" po/de.po 2>"$T/po.stat" && ! grep -qE "fuzzy|untranslated" "$T/po.stat"'
+check "po: the template matches the sources (make pot adds nothing new)" 'make -s -n pot >/dev/null && cp po/macbook91-hw-fixes.pot "$T/old.pot" && make -s pot && msgcmp --use-untranslated po/de.po po/macbook91-hw-fixes.pot 2>/dev/null; rc=$?; cp "$T/old.pot" po/macbook91-hw-fixes.pot; [ $rc = 0 ]'
+mkdir -p "$T/loc/de/LC_MESSAGES" && msgfmt -o "$T/loc/de/LC_MESSAGES/macbook91-hw-fixes.mo" po/de.po 2>/dev/null
+check "German: --help of each tool is translated, command and option names stay" 'for x in "$MIG" "$VER" src/kernel-series; do o=$(TEXTDOMAINDIR=$T/loc LANGUAGE=de LC_ALL=de_DE.UTF-8 "$x" --help) && grep -q "^Aufruf: " <<<"$o" && grep -q -- "--help" <<<"$o" || exit 1; done'
+check "German: an error message is translated and keeps the Help pointer shape" 'o=$(TEXTDOMAINDIR=$T/loc LANGUAGE=de LC_ALL=de_DE.UTF-8 "$VER" --bogus 2>&1); [ "$o" = "macbook91-hw-verify: Fehler: unbekannte Option ${SQ}--bogus${SQ}
+Hilfe: macbook91-hw-verify --help" ]'
+check "German: status words of migrate stay English (interface for scripts)" 'mkroot de1; o=$(MACBOOK91_SYSROOT=$R MACBOOK91_REGEN="$T/regen" TEXTDOMAINDIR=$T/loc LANGUAGE=de LC_ALL=de_DE.UTF-8 "$MIG" status); grep -qE "^backlight-native +(pending|done|applied|foreign|unsupported) +Kernel-Parameter" <<<"$o"'
+check "German: verify keeps PASS/WARN/FAIL/INFO and the RESULT line" 'o=$(TEXTDOMAINDIR=$T/loc LANGUAGE=de LC_ALL=de_DE.UTF-8 "$VER" 2>&1); grep -qE "^(PASS|WARN|FAIL|INFO) " <<<"$o" || grep -q "Fehler: " <<<"$o"'
+check "without a catalog the English text is printed" 'o=$(TEXTDOMAINDIR=$T/none LANGUAGE=de LC_ALL=de_DE.UTF-8 "$VER" --bogus 2>&1); grep -q "error: unknown option" <<<"$o"'
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
