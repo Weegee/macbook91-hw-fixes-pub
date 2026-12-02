@@ -1,0 +1,35 @@
+macbook91-hw-fixes 20261202.01-1 - RELEASE (tag v20261202.01, prepared 2026-12-02; the hardware gate is NOT_RUN and stays open)
+
+What: warnings and messages found by the audit of 2026-12-02. macbook91-hw-verify
+warns (WARN, exit status unchanged) about pcie_aspm=force and about applesmc and
+macsmc_acpi loaded together; the kernel-series hook warns when DKMS did not
+build macbook91-applesmc or macbook91_backlight for an installed kernel; the
+install scriptlet reports a failed d3cold_allowed write; the brightness curve
+of macbook91_backlight has a user-space test. The modules, hook file, udev
+rule, sleep hook and migration steps are unchanged.
+- Details: docs/CHANGELOG.md.
+
+Measured without a MacBook (2026-12-02, kernel 7.3.7-1-cachyos on the build
+machine, committed tree):
+- make dist: built twice, identical, sha256
+  d6e7e8fa996019012f52996655ac5618246601078d7edd9fabee1fe8502280ae, the one
+  pinned in PKGBUILD; make arch-pkg builds the package from it; .SRCINFO
+  current (promote-release.sh checks it).
+- tests/run-tests.sh including the two kernel module builds against the
+  running kernel's headers: 185 passed, 0 failed.
+- Pre-release check of the package repository (--bauen): tarball and package
+  without hits.
+- Local gate of promote-release.sh: the private test script 19 passed, 0 failed,
+  1 blocked (core.hooksPath is not set in this checkout); the export guard
+  0 hits.
+
+NOT_RUN: namcap and ShellCheck for this release, every README command that
+changes the system, the hardware gate (pacman -U on a MacBook9,1, the DKMS
+build on the installed kernels, macbook91-hw-verify with the new warnings, the
+hook warning for a kernel without headers, suspend and resume).
+NOT VERIFIED: that the new warnings fire as intended on the device; that
+applesmc loads on 7.3 and which of applesmc and macsmc-acpi binds the SMC
+first; that pcie_aspm=force causes the hard freezes.
+
+Built package (not tracked; local build, makepkg output differs per machine):
+d85abebccd2795ef25b87221a14bb21546bdb405b0fe1bdbb18fc22e31f29ccb  macbook91-hw-fixes-20261202.01-1-any.pkg.tar.zst
