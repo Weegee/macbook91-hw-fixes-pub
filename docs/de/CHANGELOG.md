@@ -9,7 +9,7 @@ ist v<Version>. Die Aufzeichnung je Release (was gemessen wurde, die Paketprüfs
 Diese Seite übersetzt die neuesten Versionen. Der vollständige Verlauf steht auf Englisch in
 [CHANGELOG.md](../CHANGELOG.md); ältere Einträge werden nicht übersetzt.
 
-## Unveröffentlicht
+## 20261202.02 (2026-12-02)
 
 **Die Werkzeuge sprechen Deutsch, wenn ein deutscher Katalog installiert ist. Englisch bleibt die
 Vorgabe und der Quelltext; `PASS`, `WARN`, `FAIL`, `INFO`, `RESULT` und die Zustände von
@@ -20,8 +20,7 @@ Vorgabe und der Quelltext; `PASS`, `WARN`, `FAIL`, `INFO`, `RESULT` und die Zust
   Die Sprache kommt aus `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` oder `LANG`; ohne Katalog erscheint der
   englische Text.
 - Deutsche README und Nutzerseiten: `README.de.md`, `docs/de/`.
-- Das Paket braucht beim Bauen jetzt gettext (`msgfmt`); NICHT GEPRÜFT: Das PKGBUILD nennt es noch
-  nicht, ein Release muss `gettext` in `makedepends` ergänzen.
+- Das Paket braucht beim Bauen jetzt `gettext` (`msgfmt`); das PKGBUILD nennt es in `makedepends`.
 
 ## 20261202.01 (2026-12-02)
 

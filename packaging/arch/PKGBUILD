@@ -9,7 +9,7 @@
 
 pkgbase=macbook91-hw-fixes
 pkgname=(macbook91-hw-fixes)
-pkgver=20261202.01
+pkgver=20261202.02
 pkgrel=1
 pkgdesc="Hardware fixes and checks for the Apple MacBook9,1 (A1534): backlight, charge limit, NVMe, lid wake"
 arch=('any')
@@ -21,7 +21,7 @@ url='https://github.com/Weegee/macbook91-hw-fixes-pub'
 license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'GPL-2.0-only')
 
 # make and patch, for package() (it applies the applesmc patch).
-makedepends=('make' 'patch')
+makedepends=('make' 'patch' 'gettext')
 
 # One source: the reproducible tarball `make dist` writes to dist/. The
 # checksum is pinned at release time; `make arch-pkg` refuses a tarball that

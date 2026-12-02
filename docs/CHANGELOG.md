@@ -8,7 +8,7 @@ measured, the package checksum) is `release/<version>/STATUS.txt`; the
 release tool keeps at most the two newest releases in the tree, older releases
 are not part of this repository.
 
-## Unreleased
+## 20261202.02 (2026-12-02)
 
 **The tools speak German when a German catalog is installed. English stays the default and the
 source text; `PASS`, `WARN`, `FAIL`, `INFO`, `RESULT` and the states of `macbook91-hw-migrate
@@ -18,8 +18,7 @@ status` stay English in every language.**
   hook are translatable (gettext, domain `macbook91-hw-fixes`, catalog `po/de.po`). The language comes
   from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` or `LANG`; without a catalog the English text is printed.
 - German README and user pages: `README.de.md`, `docs/de/`.
-- The package now needs gettext at build time (`msgfmt`); NOT VERIFIED: the PKGBUILD does not list
-  it yet, so a release must add `gettext` to `makedepends`.
+- The package now needs `gettext` at build time (`msgfmt`); the PKGBUILD lists it in `makedepends`.
 
 ## 20261202.01 (2026-12-02)
 
