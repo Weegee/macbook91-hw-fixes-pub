@@ -6,6 +6,26 @@ measured, the package checksum) is `release/<version>/STATUS.txt`; the
 release tool keeps at most the two newest releases in the tree, older releases
 are not part of this repository.
 
+## 20261202.01 (2026-12-02)
+
+**`macbook91-hw-verify` and the kernel-series hook report more problems, and the
+install scriptlet reports a failed NVMe setting. The modules, the udev rule, the
+sleep hook, the migration steps and the exit statuses are unchanged.**
+
+- `macbook91-hw-verify`: `pcie_aspm=force` on the kernel command line is now a
+  `WARN` instead of an `INFO`: the firmware declares ASPM unsupported, and the
+  option is suspected in two hard freezes (NOT VERIFIED). It also warns when
+  `applesmc` and `macsmc_acpi` are both loaded (Linux 7.3), because the two
+  drive the SMC without a common lock. A `WARN` does not change the exit status.
+- Kernel-series hook: warns when DKMS did not build `macbook91-applesmc` or
+  `macbook91_backlight` for an installed kernel, for example because its headers
+  are missing, and names the command that builds it again.
+- Install scriptlet: reports a failed write of `d3cold_allowed` on the NVMe
+  instead of staying silent.
+- Tests: the brightness curve of `macbook91_backlight` is now tested in user
+  space.
+- Not tested on a MacBook: the hardware gate for this release is NOT_RUN.
+
 ## 20261123.01 (2026-11-23)
 
 **The charge limit is available on Linux 7.3 again (pinned from v7.3.5), and the
