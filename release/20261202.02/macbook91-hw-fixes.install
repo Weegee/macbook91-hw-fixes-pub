@@ -20,8 +20,11 @@ _msg() { # KIND LINE...
 _nvme_d3cold() {
     [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" = "MacBook9,1" ] || return 0
     for d in /sys/bus/pci/devices/*; do
-        [ "$(cat "$d/vendor" 2>/dev/null)" = 0x106b ] && [ "$(cat "$d/device" 2>/dev/null)" = 0x2003 ] &&
-            echo 0 >"$d/d3cold_allowed" 2>/dev/null
+        if [ "$(cat "$d/vendor" 2>/dev/null)" = 0x106b ] && [ "$(cat "$d/device" 2>/dev/null)" = 0x2003 ] &&
+            ! echo 0 >"$d/d3cold_allowed" 2>/dev/null; then
+            _msg warning "NVMe ${d##*/}: could not set d3cold_allowed=0" \
+                "The udev rule sets it at the next boot; avoid suspend until then"
+        fi
     done
     return 0
 }

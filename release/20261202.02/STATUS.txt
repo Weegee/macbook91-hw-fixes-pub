@@ -1,0 +1,19 @@
+macbook91-hw-fixes 20261202.02-1 - RELEASE (tag v20261202.02, 2026-12-02; the hardware gate is NOT_RUN and stays open)
+
+What: messages, help and reports of the three tools are translatable (English
+source, German catalog po/de.po); README.de.md and docs/de/ are new; the
+PKGBUILD lists gettext in makedepends. No change to the modules, hook file, udev
+rule, sleep hook or migration steps. The pot header carries no placeholder
+addresses (make pot).
+- Details: docs/CHANGELOG.md.
+
+Measured without a MacBook (2026-12-02, kernel 7.3.7-1-cachyos on the build
+machine): make check 192 passed, 0 failed; make dist twice identical, sha256
+ae332002cb56439d... pinned in the PKGBUILD; make arch-pkg builds the package from
+it; release gate: private suite, scan guard no hit.
+
+NOT VERIFIED: everything not verified for 20261202.01 (the device warnings, the
+SMC binding on 7.3); the translated messages from the installed package.
+
+Built package (not tracked; local build, makepkg output differs per machine):
+e303faeaa69e58b2be99bee08bba234276b12ec4b90a88a7fd60ae72988c1e21  macbook91-hw-fixes-20261202.02-1-any.pkg.tar.zst
