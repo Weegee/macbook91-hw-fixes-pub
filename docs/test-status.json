@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T02:10+01:00",
+  "updated": "2026-12-02T13:10+01:00",
   "kernel": "6.18.55-2-cachyos-lts",
   "runs": [
     {
@@ -551,6 +551,16 @@
       "test": "release 20261202.01 hardware gate: pacman -U, DKMS builds, macbook91-hw-verify from the installed package (the new pcie_aspm=force and applesmc/macsmc_acpi warnings), the hook warning for a kernel without headers",
       "result": "NOT_RUN",
       "detail": "needs a MacBook9,1 with the package installed and root; the audit asked to run macbook91-hw-verify once on the device after this release. Whether applesmc or macsmc-acpi binds the SMC first on 7.3 and whether the charge limit works there stay NOT VERIFIED."
+    },
+    {
+      "test": "release 20261202.02 (translatable messages, German documentation, makedepends gettext; no code change in the tools): tests/run-tests.sh, make dist twice (identical), make arch-pkg, the pre-release check of the package repository (--bauen)",
+      "result": "PASS",
+      "detail": "2026-12-02 on kernel 7.3.7-1-cachyos (build machine, not a MacBook): 192 passed, 0 failed (make check); the pinned tarball, the package build and the pre-release check follow in the release commits."
+    },
+    {
+      "test": "release 20261202.02 hardware gate: pacman -U, DKMS builds, macbook91-hw-verify from the installed package",
+      "result": "NOT_RUN",
+      "detail": "released without the hardware gate, carried over from 20261202.01 (open there stays open); the translated messages are not tested on the installed package."
     }
   ]
 }
