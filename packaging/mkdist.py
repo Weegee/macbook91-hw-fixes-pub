@@ -21,6 +21,7 @@ Same scheme as packaging/mkdist.py in macbook91-facetimehd and -cs4208.
 from __future__ import annotations
 
 import argparse
+import gettext
 import hashlib
 import io
 import os
@@ -59,6 +60,8 @@ FILES = (
     "docs/de/brightness.md",
     "docs/de/charge-limit.md",
     "docs/de/kernel-series.md",
+    "docs/de/CHANGELOG.md",
+    "docs/de/FINDINGS.md",
     "docs/CHANGELOG.md",
     "docs/FINDINGS.md",
     "docs/test-status.json",
@@ -82,19 +85,22 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", ROOT, *args], check=True, capture_output=True, text=True).stdout
 
 
-# Abweichung von TXT-2: this release tool is for the maintainer and is not packaged,
-# so its help and messages stay English and have no catalog.
 PROG = "mkdist.py"
 
-HELP = f"""Usage: {PROG} [--allow-dirty] [--out DIR]
+# Texts for people are translatable (gettext, domain NAME, the catalog of the package);
+# without an installed catalog the English text is printed.
+_ = gettext.translation(NAME, fallback=True).gettext
+
+def help_text() -> str:
+    return _("""Usage: mkdist.py [--allow-dirty] [--out DIR]
 
 Build the source tarball of the package, byte-reproducibly, from the files
 tracked in git. Development and release tool, not packaged.
 
 Examples:
-  {PROG}                      dist/NAME-VERSION.tar and .sha256
-  {PROG} --out /tmp/dist      the same, in another directory
-  {PROG} --allow-dirty        include uncommitted changes of tracked files
+  mkdist.py                      dist/NAME-VERSION.tar and .sha256
+  mkdist.py --out /tmp/dist      the same, in another directory
+  mkdist.py --allow-dirty        include uncommitted changes of tracked files
 
 Options:
       --allow-dirty   do not refuse uncommitted changes (not for a release)
@@ -108,20 +114,20 @@ Exit status:
   0  the tarball is written
   1  refused (uncommitted changes, an untracked file) or git failed
   2  usage error
-"""
+""")
 
 
 class Parser(argparse.ArgumentParser):
     """argparse with the error form of the house HIG: what, then the way to the help."""
 
     def error(self, message: str) -> None:  # type: ignore[override]
-        print(f"{self.prog}: error: {message}", file=sys.stderr)
-        print(f"Help: {self.prog} --help", file=sys.stderr)
+        print(f"{self.prog}: {_('error')}: {message}", file=sys.stderr)
+        print(_("Help: %s --help") % self.prog, file=sys.stderr)
         sys.exit(2)
 
 
 def fail(msg: str) -> int:
-    print(f"{PROG}: error: {msg}", file=sys.stderr)
+    print(f"{PROG}: {_('error')}: {msg}", file=sys.stderr)
     return 1
 
 
@@ -140,7 +146,7 @@ def main(argv: list[str]) -> int:
     with open(os.path.join(ROOT, "VERSION"), encoding="ascii") as fh:
         version = fh.read().strip()
     if args.help:
-        print(HELP, end="")
+        print(help_text(), end="")
         return 0
     if args.version:
         print(f"{PROG} {version}")
@@ -149,16 +155,16 @@ def main(argv: list[str]) -> int:
     out_dir = os.path.abspath(args.out) if args.out else os.path.join(ROOT, "dist")
 
     if not allow_dirty and git("status", "--porcelain", "--untracked-files=no").strip():
-        return fail("working tree has uncommitted changes; commit first (or --allow-dirty)")
+        return fail(_("working tree has uncommitted changes; commit first (or --allow-dirty)"))
 
     tracked = set(f for f in git("ls-files", "-z", "--", *FILES).split("\0") if f)
     for f in FILES:
         if f not in tracked:
-            return fail(f"{f} is not tracked")
+            return fail(_("%s is not tracked") % f)
 
     upstream = [f for f in git("ls-files", "-z", "--", UPSTREAM).split("\0") if f]
     if not upstream:
-        return fail(f"no tracked {UPSTREAM}")
+        return fail(_("no tracked %s") % UPSTREAM)
 
     files = sorted({*FILES, *upstream})
     prefix = f"{NAME}-{version}"
@@ -196,7 +202,7 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except subprocess.CalledProcessError as exc:
-        sys.exit(fail(f"git failed ({' '.join(exc.cmd[2:])}): {exc.stderr.strip() or 'exit ' + str(exc.returncode)}"))
+        sys.exit(fail(_("git failed (%s): %s") % (" ".join(exc.cmd[2:]), exc.stderr.strip() or _("exit %d") % exc.returncode)))
     except KeyboardInterrupt:
-        print(f"\n{PROG}: interrupted", file=sys.stderr)
+        print(f"\n{PROG}: {_('interrupted')}", file=sys.stderr)
         sys.exit(130)

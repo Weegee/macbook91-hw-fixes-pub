@@ -1,5 +1,7 @@
 # Findings MacBook9,1
 
+[Deutsch](de/FINDINGS.md)
+
 Measured on the MacBook9,1 test machine on 2026-10-13: kernel 7.2.9-2-cachyos, linux-cachyos-lts 6.18.55-2,
 systemd 262, Plasma/KWin/PowerDevil 6.7.5, Mesa 26.2.4, libinput 1.32.0, Limine 12.9.0,
 EFI 522.0.0.0.0. Labels: VERIFIED (measured or shown in the source code),

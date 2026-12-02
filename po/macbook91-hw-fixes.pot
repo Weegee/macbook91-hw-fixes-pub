@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: macbook91-hw-fixes\n"
 "Report-Msgid-Bugs-To: https://github.com/Weegee/macbook91-hw-fixes-pub/"
 "issues\n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 03:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -656,4 +656,52 @@ msgid "macbook91_backlight is tested on Linux %s (tested: %s)"
 msgstr ""
 
 msgid "note"
+msgstr ""
+
+msgid ""
+"Usage: mkdist.py [--allow-dirty] [--out DIR]\n"
+"\n"
+"Build the source tarball of the package, byte-reproducibly, from the files\n"
+"tracked in git. Development and release tool, not packaged.\n"
+"\n"
+"Examples:\n"
+"  mkdist.py                      dist/NAME-VERSION.tar and .sha256\n"
+"  mkdist.py --out /tmp/dist      the same, in another directory\n"
+"  mkdist.py --allow-dirty        include uncommitted changes of tracked "
+"files\n"
+"\n"
+"Options:\n"
+"      --allow-dirty   do not refuse uncommitted changes (not for a release)\n"
+"      --out DIR       write the tarball to DIR instead of dist/\n"
+"  -h, --help          show this help\n"
+"  -V, --version       show the version of this repository\n"
+"\n"
+"Output: one line \"SHA256  PATH\" on stdout; messages go to stderr.\n"
+"\n"
+"Exit status:\n"
+"  0  the tarball is written\n"
+"  1  refused (uncommitted changes, an untracked file) or git failed\n"
+"  2  usage error\n"
+msgstr ""
+
+msgid "working tree has uncommitted changes; commit first (or --allow-dirty)"
+msgstr ""
+
+#, python-format
+msgid "%s is not tracked"
+msgstr ""
+
+#, python-format
+msgid "no tracked %s"
+msgstr ""
+
+#, python-format
+msgid "git failed (%s): %s"
+msgstr ""
+
+#, python-format
+msgid "exit %d"
+msgstr ""
+
+msgid "interrupted"
 msgstr ""

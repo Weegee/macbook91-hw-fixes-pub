@@ -1,5 +1,7 @@
 # Changelog
 
+[Deutsch](de/CHANGELOG.md)
+
 Versions have the form YYYYMMDD.NN (release date, NN counts releases that
 day). The release tag is v<version>. The per-release record (what was
 measured, the package checksum) is `release/<version>/STATUS.txt`; the

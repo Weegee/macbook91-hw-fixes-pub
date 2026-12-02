@@ -69,7 +69,7 @@ Die Werkzeuge sprechen deine Sprache, wenn ein Katalog dafür installiert ist (D
 - [docs/de/install.md](docs/de/install.md), [docs/de/migrate.md](docs/de/migrate.md), [docs/de/verify.md](docs/de/verify.md),
   [docs/de/brightness.md](docs/de/brightness.md), [docs/de/charge-limit.md](docs/de/charge-limit.md),
   [docs/de/kernel-series.md](docs/de/kernel-series.md): eine Seite je Aufgabe.
-- [docs/CHANGELOG.md](docs/CHANGELOG.md): was sich in jeder Version geändert hat (englisch).
+- [docs/de/CHANGELOG.md](docs/de/CHANGELOG.md): was sich in den neuesten Versionen geändert hat.
 - [docs/entwicklung/](docs/entwicklung/README.md): Teststand, Befunde und Bauhinweise für Entwickler.
 - Fehler: der [Issue-Tracker](https://github.com/Weegee/macbook91-hw-fixes-pub/issues). Nenne `uname -r`,
   die Paketversion und die Ausgabe von `macbook91-hw-verify`.

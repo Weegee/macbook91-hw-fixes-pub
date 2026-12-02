@@ -24,7 +24,7 @@ APPLESMC_PATCH := 0001-applesmc-charge-limit-through-BCLM.patch
 DOCS := docs/install.md docs/migrate.md docs/verify.md docs/brightness.md \
 	docs/charge-limit.md docs/kernel-series.md docs/CHANGELOG.md docs/FINDINGS.md \
 	docs/de/install.md docs/de/migrate.md docs/de/verify.md docs/de/brightness.md \
-	docs/de/charge-limit.md docs/de/kernel-series.md \
+	docs/de/charge-limit.md docs/de/kernel-series.md docs/de/CHANGELOG.md docs/de/FINDINGS.md \
 	docs/test-status.json docs/coverage.json docs/entwicklung/README.md
 
 # Translations: po/LANG.po, installed as share/locale/LANG/LC_MESSAGES/NAME.mo
@@ -33,6 +33,7 @@ LANGS := de
 # The shell tools and the keywords that mark their translatable texts
 # (gettext, t, nt, PASS, WARN, FAIL, INFO, err, usage_error, die, tsay).
 POT_SOURCES := src/macbook91-hw-verify src/macbook91-hw-migrate src/kernel-series
+POT_PYTHON := packaging/mkdist.py
 POT_KEYWORDS := -kt:1 -knt:1,2 -kPASS:1 -kWARN:1 -kFAIL:1 -kINFO:1 -kerr:1 -kusage_error:1 -kdie:1 -ktsay:1
 
 PREFIX ?= /usr
@@ -83,8 +84,10 @@ dist:
 pot:
 	xgettext -L Shell --from-code=UTF-8 $(POT_KEYWORDS) --no-location --package-name=$(NAME) \
 		--msgid-bugs-address=https://github.com/Weegee/macbook91-hw-fixes-pub/issues -o - $(POT_SOURCES) 2>/dev/null | \
-		sed 's/charset=CHARSET/charset=UTF-8/' | msggrep -v -K -e '^--$$' -e '^--no-pager$$' - | \
+		sed 's/charset=CHARSET/charset=UTF-8/' | LC_ALL=C.UTF-8 msggrep -v -K -e '^--$$' -e '^--no-pager$$' - | \
 		sed -e '1,5d' -e '/^#, fuzzy$$/d' | sed -e '1i# SPDX-License-Identifier: GPL-3.0-or-later\n# Message catalog template of $(NAME).\n#' >po/$(NAME).pot
+	xgettext -L Python --from-code=UTF-8 -k_ --no-location -o - $(POT_PYTHON) 2>/dev/null | sed 's/charset=CHARSET/charset=UTF-8/' | \
+		msgcat --use-first po/$(NAME).pot - >po/$(NAME).pot.new && mv -f po/$(NAME).pot.new po/$(NAME).pot
 po: pot
 	for l in $(LANGS); do msgmerge -q --update --no-location po/$$l.po po/$(NAME).pot; done
 
