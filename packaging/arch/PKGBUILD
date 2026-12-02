@@ -27,7 +27,7 @@ makedepends=('make' 'patch' 'gettext')
 # checksum is pinned at release time; `make arch-pkg` refuses a tarball that
 # does not match it.
 source=("$pkgbase-$pkgver.tar")
-sha256sums=('d6e7e8fa996019012f52996655ac5618246601078d7edd9fabee1fe8502280ae')
+sha256sums=('7b6646c61dab0c7654311fb1b77a78abfb27a07c30250909d34b5dd77e3017c1')
 
 # Dependencies sit in package_*() as in the driver packages: makepkg does not
 # check them at build time, so a build host without the CachyOS repositories

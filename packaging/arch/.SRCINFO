@@ -11,7 +11,7 @@ pkgbase = macbook91-hw-fixes
 	makedepends = patch
 	makedepends = gettext
 	source = macbook91-hw-fixes-20261202.02.tar
-	sha256sums = d6e7e8fa996019012f52996655ac5618246601078d7edd9fabee1fe8502280ae
+	sha256sums = 7b6646c61dab0c7654311fb1b77a78abfb27a07c30250909d34b5dd77e3017c1
 
 pkgname = macbook91-hw-fixes
 	install = macbook91-hw-fixes.install
