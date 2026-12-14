@@ -9,6 +9,12 @@ ist v<Version>. Die Aufzeichnung je Release (was gemessen wurde, die Paketprüfs
 Diese Seite übersetzt die neuesten Versionen. Der vollständige Verlauf steht auf Englisch in
 [CHANGELOG.md](../CHANGELOG.md); ältere Einträge werden nicht übersetzt.
 
+## Unveröffentlicht
+
+- `macbook91-hw-verify`: Die Prüfung auf NVMe-Kernelfehler zählt nur noch die Zeilen, die der
+  nvme-Treiber schreibt. Warnungen anderer Treiber, deren Modulliste `nvme` nennt, ergeben kein
+  `FAIL` mehr.
+
 ## 20261214.01 (2026-12-14)
 
 **Neuer optionaler Migrationsschritt `autoboot-off` und eine Seite zu den NVRAM-Variablen. Ein

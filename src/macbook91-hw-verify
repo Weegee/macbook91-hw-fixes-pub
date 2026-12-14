@@ -294,8 +294,11 @@ if [ "$(id -u)" = 0 ] && command -v nvme >/dev/null && [ -z "$ROOT" ]; then
 fi
 if [ -z "$ROOT" ] && [ -z "$(journalctl -k -b -q -n 1 --no-pager 2>/dev/null)" ]; then
 	INFO 'nvme: kernel journal not readable as %s; run as root for this check' "$(id -un)"
-elif errs=$(journalctl -k -b -p err --no-pager -q 2>/dev/null); then
-	n=$(grep -ciE 'nvme' <<<"$errs")
+elif errs=$(journalctl -k -b -p err --no-pager -q -o cat 2>/dev/null); then
+	# Count only what the nvme driver logs itself: its device and module prefixes and
+	# the controller and namespace names. "-o cat" puts the message at the start of the
+	# line, so module lists and stack traces of other warnings do not match.
+	n=$(grep -cE '^(nvme[ :]|nvme_core:|nvme[0-9]+(n[0-9]+)?:)' <<<"$errs")
 	if [ "$n" = 0 ]; then
 		PASS 'nvme: no kernel errors this boot'
 	else

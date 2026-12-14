@@ -285,6 +285,13 @@ cat >"$T/bin/pacman" <<'EOF'
 #!/usr/bin/bash
 [ "$1" = -Q ] && case $2 in macbook91-hw-fixes) echo "$2 20261013.01-1" ;; macbook91-*) [ -z "${NO_DRIVERS-}" ] && echo "$2 20261013.01-1" || exit 1 ;; *) exit 1 ;; esac
 EOF
+# The journal stub prints the fixture in $KLOG; without "-o cat" every line starts
+# with date and host, as in the real journalctl.
+cat >"$T/bin/journalctl" <<'EOF'
+#!/usr/bin/bash
+[ -n "${KLOG-}" ] || exit 0
+case " $* " in *" -o cat "*) cat "$KLOG" ;; *) sed 's/^/Dec 14 13:54:06 host kernel: /' "$KLOG" ;; esac
+EOF
 printf '#!/usr/bin/bash\nfor m in macbook91-cs4208 macbook91-facetimehd macbook91-wireless macbook91-backlight ${DKMS_EXTRA-macbook91-applesmc}; do echo "$m/1, $3, x86_64: installed"; done\n' >"$T/bin/dkms"
 vroot() {
 	mkroot v
@@ -324,6 +331,23 @@ check "verify: missing driver packages are optional, not a FAIL" '(o=$(NO_DRIVER
 rm -r "$R/sys/class/backlight/macbook91_backlight"
 check "verify: missing perceptual backlight fails" 'ver | grep -q "^FAIL backlight: macbook91_backlight missing"'
 check "verify: missing NVMe is a FAIL and exit 1" 'grep -q "^FAIL nvme" <<<"$out" && [ $rc = 1 ]'
+# A warning of another driver lists the nvme modules and may have nvme stack frames.
+cat >"$T/klog" <<'EOF'
+i915 0000:00:02.0: [drm] *ERROR* Unsupported CDCLK configuration
+Modules linked in: i915 applespi nvme nvme_core
+ nvme_keyring nvme_auth
+RIP: 0010:skl_get_cdclk+0x3a1/0x3c0 [i915]
+ nvme_pci_complete_batch+0x1a/0x30
+EOF
+check "verify: module lists and stack traces naming nvme are no nvme errors" 'KLOG="$T/klog" ver | grep -qx "PASS nvme: no kernel errors this boot"'
+cat >>"$T/klog" <<'EOF'
+nvme nvme0: I/O tag 5 (0005) opcode 0x2 (I/O Cmd) QID 1 timeout, aborting
+nvme 0000:01:00.0: Unable to change power state from D3cold to D0, device inaccessible
+nvme0n1: Read(0x2) @ LBA 1234, 8 blocks, Unrecovered Read Error (sct 0x2 / sc 0x81)
+nvme0: Admin Cmd(0x6), Invalid Field in Command (sct 0x0 / sc 0x2)
+nvme_core: failed to create the workqueue
+EOF
+check "verify: only the lines the nvme driver logs are counted" 'KLOG="$T/klog" ver | grep -q "^FAIL nvme: 5 kernel error lines this boot"'
 check "verify: packaged lid hook passes" 'grep -q "^PASS sleep: hook macbook91-lid-wake" <<<"$out"'
 check "verify: d3cold_allowed=0 passes" 'grep -q "^PASS nvme: d3cold_allowed=0" <<<"$out"'
 check "verify: migration applied passes" '[ "$(grep -c "^PASS migration" <<<"$out")" = 1 ]'
