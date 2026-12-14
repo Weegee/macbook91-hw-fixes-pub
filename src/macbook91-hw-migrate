@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # macbook91-hw-migrate - sets the kernel parameter the package relies on and,
-# when named, two optional settings on an Apple MacBook9,1. Every change is
+# when named, three optional settings on an Apple MacBook9,1. Every change is
 # backed up, recorded and reversible.
 #
 #   macbook91-hw-migrate status            what each step finds now
@@ -17,7 +17,12 @@
 # Default step: backlight-native.
 # Optional, only when named: keyboard-iso (applespi iso_layout=1 for ISO
 # keyboards), hibernate (swap file on its own Btrfs subvolume @swap behind
-# zram, resume= and resume_offset= on the kernel command line).
+# zram, resume= and resume_offset= on the kernel command line), autoboot-off
+# (NVRAM variable AutoBoot=%00, see docs/nvram.md).
+#
+# NVRAM: only the variables named in this file are ever written, never deleted
+# (some firmware no longer finishes POST after a variable is gone). Today that
+# is AutoBoot alone.
 #
 # A file is only changed when it has the shape this tool expects; anything
 # else is reported as "foreign" and left alone. A step that apply was asked for
@@ -39,7 +44,7 @@ STATE=$ROOT/var/lib/macbook91-hw-fixes
 # Rebuilds /boot/limine.conf (and its enrolled hash) from /etc/default/limine.
 REGEN=${MACBOOK91_REGEN:-limine-mkinitcpio}
 STEPS=(backlight-native)
-OPTIONAL=(keyboard-iso hibernate)
+OPTIONAL=(keyboard-iso hibernate autoboot-off)
 ALL=("${STEPS[@]}" "${OPTIONAL[@]}")
 
 ISO_CONF=$ROOT/etc/modprobe.d/macbook91-applespi.conf
@@ -47,6 +52,8 @@ ISO_PARAM=$ROOT/sys/module/applespi/parameters/iso_layout
 LIMINE_DEFAULT=$ROOT/etc/default/limine
 BACKLIGHT_ARG=acpi_backlight=native
 FSTAB=$ROOT/etc/fstab
+EFIVARS=$ROOT/sys/firmware/efi/efivars
+AUTOBOOT=$EFIVARS/AutoBoot-7c436110-ab2a-4bbb-a880-fe41995c9f82
 SWAP_MARK="# macbook91-hw-fixes: hibernation (macbook91-hw-migrate rollback hibernate removes it)"
 
 PROG=macbook91-hw-migrate
@@ -67,8 +74,8 @@ usage_error() { err "$@"; printf '%s\n' "$(t 'Help: %s --help' "$PROG")" >&2; ex
 usage() {
 	printf '%s\n' "$(gettext "Usage: macbook91-hw-migrate [COMMAND] [ID...]
 
-Set the kernel parameter the package relies on and, when named, two optional
-settings on an Apple MacBook9,1. Every change is backed up and reversible.
+Set the kernel parameter the package relies on and, when named, three optional
+settings on an Apple MacBook9,1. Every change is recorded and reversible.
 
 Examples:
   macbook91-hw-migrate
@@ -86,7 +93,8 @@ Commands:
   apply [ID...]      apply the pending default steps, or the named ones (root)
   rollback [ID...]   undo applied steps, newest first (root)
 
-Steps: backlight-native (default), keyboard-iso, hibernate (both optional)
+Steps: backlight-native (default); optional: keyboard-iso, hibernate,
+       autoboot-off
 
 Options:
       --help all   the full help: steps, output format, all exit statuses
@@ -105,7 +113,7 @@ Docs and bug reports: https://github.com/Weegee/macbook91-hw-fixes-pub")"
 usage_all() {
 	printf '%s\n' "$(gettext "Usage: macbook91-hw-migrate [COMMAND] [ID...]
 
-Set the kernel parameter the package relies on and, when named, two optional
+Set the kernel parameter the package relies on and, when named, three optional
 settings on an Apple MacBook9,1. Every change is backed up, recorded and
 reversible. A file is only changed when it has the shape this tool expects;
 anything else is reported as \"foreign\" and left alone.
@@ -133,6 +141,10 @@ Steps:
   keyboard-iso       applespi iso_layout=1 for ISO keyboards (optional)
   hibernate          swap file on the Btrfs subvolume @swap behind zram, with
                      resume= and resume_offset= on the command line (optional)
+  autoboot-off       NVRAM variable AutoBoot=%00: opening the lid or connecting
+                     power no longer switches the Mac on; rollback writes %03,
+                     the Apple default (optional; effect on the MacBook9,1 not
+                     verified)
 
 Output of status: one line per step, \"ID  STATE  description\" without a
 header, for scripts. STATE is applied, partial, pending, optional, done,
@@ -163,6 +175,7 @@ describe() {
 	case $1 in
 	keyboard-iso) t 'optional: applespi iso_layout=1 for ISO keyboards (German and most European layouts; without it ^ and < are swapped; the driver cannot detect the layout)' ;;
 	backlight-native) t 'kernel parameter %s in /etc/default/limine (acpi_video0 reaches only 90 %% in 91 steps; native: full range, 0 = off)' "$BACKLIGHT_ARG" ;;
+	autoboot-off) t 'optional: NVRAM AutoBoot=%%00, lid and power adapter no longer switch the Mac on (effect on the MacBook9,1 not verified)' ;;
 	hibernate) t 'optional: swap file /swap/swapfile on subvolume @swap (priority below zram), resume= and resume_offset= for hibernation' ;;
 	esac
 }
@@ -171,11 +184,20 @@ describe() {
 #              pending | done (nothing to do) |
 #              foreign (unknown content, left alone) | unsupported
 detect() {
-	if is_applied "$1"; then
+	# autoboot-off is judged by the variable itself: an NVRAM reset can undo it
+	# behind the record's back.
+	if [ "$1" != autoboot-off ] && is_applied "$1"; then
 		if [ "$(rec_get "$1" stage)" = fstab ]; then say partial; else say applied; fi
 		return
 	fi
 	case $1 in
+	autoboot-off)
+		case $(autoboot_value) in
+		00) if is_applied "$1"; then say applied; else say "done"; fi ;;
+		03 | absent) say pending ;;
+		unreadable) say unsupported ;;
+		*) say foreign ;;
+		esac ;;
 	backlight-native)
 		if [ ! -f "$LIMINE_DEFAULT" ]; then
 			say unsupported
@@ -225,6 +247,35 @@ run() {
 }
 swap_offset() {
 	if [ -n "$ROOT" ]; then echo "${MACBOOK91_TEST_OFFSET:-533760}"; else btrfs inspect-internal map-swapfile -r /swap/swapfile; fi
+}
+# autoboot_value: the data byte of AutoBoot as two hex digits, or "absent",
+# "unreadable" (no efivarfs or no access), "other" (not exactly one data byte).
+# An efivarfs file is 4 attribute bytes followed by the data.
+autoboot_value() {
+	local hex
+	[ -d "$EFIVARS" ] || { echo unreadable; return; }
+	[ -e "$AUTOBOOT" ] || { echo absent; return; }
+	hex=$(od -An -v -tx1 "$AUTOBOOT" 2>/dev/null | tr -d ' \n')
+	case ${#hex} in
+	0) echo unreadable ;;
+	10) echo "${hex:8}" ;;
+	*) echo other ;;
+	esac
+}
+# write_autoboot HH: set AutoBoot to the byte HH and read it back. efivarfs takes
+# attributes and data in one write(); dd with a block larger than the file does
+# that. The attributes are NV+BS+RT (07): the firmware reports an extra bit
+# 0x80000000 on reading, which the kernel does not accept on writing. The kernel
+# keeps such files immutable, so the flag is lifted for the write only.
+write_autoboot() {
+	local tmp rc=0
+	tmp=$(mktemp) || return 1
+	printf '\x07\x00\x00\x00%b' "\\x$1" >"$tmp"
+	if [ -e "$AUTOBOOT" ]; then run chattr -i "$AUTOBOOT" || { rm -f "$tmp"; return 1; }; fi
+	dd if="$tmp" of="$AUTOBOOT" bs=4096 status=none || rc=1
+	if [ -e "$AUTOBOOT" ]; then run chattr +i "$AUTOBOOT" || rc=1; fi
+	rm -f "$tmp"
+	[ "$rc" = 0 ] && [ "$(autoboot_value)" = "$1" ]
 }
 # iso_configured: the iso_layout value applespi gets from modprobe.d (last wins).
 iso_configured() {
@@ -285,6 +336,17 @@ apply_step() {
 		write_record "$1" "backup=$b" "sha_after=$(sha "$LIMINE_DEFAULT")"
 		tsay '  takes effect at the next boot' ;;
 	hibernate) apply_hibernate ;;
+	autoboot-off)
+		b=$(autoboot_value)
+		# The record comes first, so that a write that changed something but
+		# failed afterwards can still be rolled back.
+		write_record "$1" "previous=$b" || return 1
+		# No "|| {" around err: xgettext would miss the message.
+		if ! write_autoboot 00; then
+			err 'writing the NVRAM variable %s failed' AutoBoot
+			return 1
+		fi
+		tsay '  written to NVRAM; it counts from the next shutdown on' ;;
 	esac
 }
 
@@ -351,6 +413,20 @@ rollback_step() {
 		[ -w "$ISO_PARAM" ] && [ -z "$(iso_configured)" ] && echo N >"$ISO_PARAM"
 		regen || { err '%s failed after removing %s' "$REGEN" "$ISO_CONF"; return 1; } ;;
 	hibernate) rollback_hibernate || return 1 ;;
+	autoboot-off)
+		case $(autoboot_value) in
+		# %03 also when the variable did not exist before: it is the Apple
+		# default, and deleting a variable is not safe.
+		00)
+			if ! write_autoboot 03; then
+				err 'writing the NVRAM variable %s failed' AutoBoot
+				return 1
+			fi ;;
+		03 | absent) ;; # already back, for instance after an NVRAM reset
+		*)
+			err '%s changed since apply; leaving it' AutoBoot
+			return 1 ;;
+		esac ;;
 	esac
 	mkdir -p "$STATE/rolled-back" && mv -fv "$(record "$1")" "$STATE/rolled-back/$1.$(date +%Y%m%dT%H%M%S)"
 	tsay 'rolled back: %s' "$1"

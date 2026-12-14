@@ -123,7 +123,7 @@ printf '#!/usr/bin/bash\necho regen >>"%s/regen.log"\n' "$T" >"$T/regen"; chmod 
 mkroot 1
 st=$(mig status)
 check "status: the default step is pending on a fresh system" '[ "$(grep -c " pending " <<<"$st")" = 1 ] && grep -q "^backlight-native *pending" <<<"$st"'
-check "status: lists exactly the default step and the two optional ones" '[ "$(awk "{print \$1}" <<<"$st" | paste -sd" ")" = "backlight-native keyboard-iso hibernate" ]'
+check "status: lists exactly the default step and the three optional ones" '[ "$(awk "{print \$1}" <<<"$st" | paste -sd" ")" = "backlight-native keyboard-iso hibernate autoboot-off" ]'
 check "status: hibernate is optional" 'grep -q "^hibernate *optional" <<<"$st"'
 before_limine=$(sha "$R/etc/default/limine")
 check "plan lists one step and changes nothing" '[ "$(mig plan | grep -c "^would apply")" = 1 ] && [ "$(sha "$R/etc/default/limine")" = "$before_limine" ]'
@@ -263,7 +263,7 @@ check "keyboard-iso: iso_layout=0 set elsewhere is foreign" 'mig status | grep -
 check "usage error exits 2" 'mig frobnicate >/dev/null 2>&1; [ $? = 2 ]'
 check "migrate: a usage error names the command, points to --help, exits 2" 'e=$(mig frobnicate 2>&1 >/dev/null); [ $? = 2 ] && [ "$(head -n1 <<<"$e")" = "macbook91-hw-migrate: error: unknown command ${SQ}frobnicate${SQ} (valid: status, plan, apply, rollback)" ] && [ "$(tail -n1 <<<"$e")" = "Help: macbook91-hw-migrate --help" ]'
 check "migrate: an unknown option is a usage error, in any position" 'mig --bogus >/dev/null 2>&1; a=$?; mig apply --bogus >/dev/null 2>&1; b=$?; [ $a = 2 ] && [ $b = 2 ]'
-check "migrate: an unknown step lists the valid ones, exit 2" 'e=$(mig apply nosuch 2>&1); [ $? = 2 ] && grep -q "^macbook91-hw-migrate: error: unknown step ${SQ}nosuch${SQ} (valid: backlight-native, keyboard-iso, hibernate)$" <<<"$e"'
+check "migrate: an unknown step lists the valid ones, exit 2" 'e=$(mig apply nosuch 2>&1); [ $? = 2 ] && grep -q "^macbook91-hw-migrate: error: unknown step ${SQ}nosuch${SQ} (valid: backlight-native, keyboard-iso, hibernate, autoboot-off)$" <<<"$e"'
 check "migrate: status and plan take no step IDs" 'mig status backlight-native >/dev/null 2>&1; a=$?; mig plan nosuch >/dev/null 2>&1; b=$?; [ $a = 2 ] && [ $b = 2 ]'
 check "migrate: --help is on stdout with exit 0 and the sections in the fixed order" 'h=$(mig --help 2>/dev/null); [ $? = 0 ] && [ "$(grep -E "^(Usage|Examples|Commands|Options|Files|Exit status|Docs and bug reports):" <<<"$h" | cut -d: -f1 | tr "\n" ,)" = "Usage,Examples,Commands,Options,Files,Exit status,Docs and bug reports," ] && [ -z "$(mig --help 2>&1 >/dev/null)" ]'
 check "migrate: --help fits one screen, --help all is the full help with the Steps section" 's=$(mig --help); a=$(mig --help all 2>&1); [ "$(wc -l <<<"$s")" -le 40 ] && grep -q "^Steps:" <<<"$a" && grep -q "^Output of status:" <<<"$a" && [ "$(mig apply --help all)" = "$a" ] && [ "$(wc -l <<<"$a")" -gt "$(wc -l <<<"$s")" ]'
@@ -459,6 +459,46 @@ check "scriptlet: _msg writes note: and warning: lines with indented continuatio
 
 check "scriptlet: the post_install text stays within 80 columns (TYP-2)" '(eval "$(sed -n "/^_msg()/,/^}/p" "$INST")"; _nvme_d3cold() { :; }; _applesmc_hint() { :; }; eval "$(sed -n "/^post_install()/,/^}/p" "$INST")"; o=$(post_install 2>&1); [ -n "$o" ] && ! awk "length > 80" <<<"$o" | grep -q .)'
 check "scriptlet: a failed d3cold_allowed write is reported, not swallowed" 'grep -qF "could not set d3cold_allowed=0" "$INST" && grep -qF "The udev rule sets it at the next boot" "$INST"'
+
+# --- autoboot-off against a fake efivarfs (no real NVRAM is touched; chattr is only logged)
+AB=AutoBoot-7c436110-ab2a-4bbb-a880-fe41995c9f82
+nvroot() { # nvroot NAME [HH]: a fake root with efivarfs, AutoBoot holding the byte HH if given
+	mkroot "$1"
+	E=$R/sys/firmware/efi/efivars
+	mkdir -p "$E"
+	printf '\x07\x00\x00\x00\x41' >"$E/Other-00000000"
+	[ -z "${2:-}" ] || printf '\x07\x00\x00\x80%b' "\\x$2" >"$E/$AB"
+}
+bytes() { od -An -v -tx1 "$E/$AB" | tr -d ' \n'; }
+state() { mig status | awk '$1 == "autoboot-off" {print $2}'; }
+mkroot nv0
+check "autoboot: without efivarfs the step is unsupported" '[ "$(state)" = unsupported ]'
+nvroot nv1
+other=$(sha "$E/Other-00000000")
+check "autoboot: a missing variable is the Apple default, the step optional" '[ "$(state)" = optional ]'
+check "autoboot: plan and a plain apply leave the NVRAM alone" '! mig plan | grep -q autoboot && mig apply >/dev/null 2>&1 && [ ! -e "$E/$AB" ]'
+out=$(mig apply autoboot-off 2>&1); rc=$?
+check "autoboot: apply writes attributes 07 00 00 00 and one data byte 00" '[ $rc = 0 ] && [ "$(bytes)" = 0700000000 ] && [ "$(state)" = applied ]'
+check "autoboot: the new variable is made immutable again" 'grep -qx "chattr +i $E/$AB" "$R/var/lib/macbook91-hw-fixes/run.log" && ! grep -q "^chattr -i" "$R/var/lib/macbook91-hw-fixes/run.log"'
+check "autoboot: rollback writes the default 03 and keeps the variable (never deletes)" 'mig rollback autoboot-off >/dev/null && [ "$(bytes)" = 0700000003 ] && [ "$(state)" = optional ]'
+check "autoboot: no other variable is touched" '[ "$(sha "$E/Other-00000000")" = "$other" ]'
+nvroot nv2 03
+check "autoboot: an existing variable is unlocked, written and locked" 'mig apply autoboot-off >/dev/null && [ "$(bytes)" = 0700000000 ] && [ "$(grep -o "^chattr [+-]i" "$R/var/lib/macbook91-hw-fixes/run.log" | paste -sd" ")" = "chattr -i chattr +i" ]'
+printf '\x07\x00\x00\x80\x03' >"$E/$AB"
+check "autoboot: after an NVRAM reset the status says so and rollback only drops the record" '[ "$(state)" = optional ] && mig rollback autoboot-off >/dev/null && [ "$(bytes)" = 0700008003 ]'
+nvroot nv3 00
+check "autoboot: switched off by hand is done; apply and rollback write nothing" '[ "$(state)" = "done" ] && mig apply autoboot-off >/dev/null && mig rollback autoboot-off >/dev/null && [ "$(bytes)" = 0700008000 ]'
+nvroot nv4 05
+out=$(mig apply autoboot-off 2>&1); rc=$?
+check "autoboot: an unknown value is foreign, apply fails and leaves it" '[ "$(state)" = foreign ] && [ $rc = 1 ] && [ "$(bytes)" = 0700008005 ]'
+nvroot nv5 03
+mig apply autoboot-off >/dev/null 2>&1
+printf '\x07\x00\x00\x80\x05' >"$E/$AB"
+check "autoboot: rollback leaves a value changed since apply and exits 1" '! mig rollback autoboot-off >/dev/null 2>&1 && [ "$(bytes)" = 0700008005 ]'
+nvroot nv6 03
+chmod 444 "$E/$AB"
+out=$(mig apply autoboot-off 2>&1); rc=$?
+check "autoboot: a refused write exits 1, names the variable, locks it again and can be rolled back" '[ "$(id -u)" = 0 ] || { [ $rc = 1 ] && grep -q "writing the NVRAM variable AutoBoot failed" <<<"$out" && [ "$(tail -n1 "$R/var/lib/macbook91-hw-fixes/run.log")" = "chattr +i $E/$AB" ] && mig rollback autoboot-off >/dev/null 2>&1 && [ "$(bytes)" = 0700008003 ]; }'
 
 # --- package contents
 if [ -n "${PKGDIR_CHECK:-}" ]; then

@@ -17,6 +17,7 @@ pkgname = macbook91-hw-fixes
 	install = macbook91-hw-fixes.install
 	depends = bash
 	depends = coreutils
+	depends = e2fsprogs
 	depends = findutils
 	depends = grep
 	depends = sed

@@ -3,7 +3,7 @@
 #
 # Hardware fixes for the Apple MacBook9,1 (A1534) outside audio, camera and
 # wireless: a tool that sets the kernel parameter for the native backlight and,
-# when named, two optional settings, the perceptual backlight and charge-limit
+# when named, three optional settings, the perceptual backlight and charge-limit
 # DKMS modules, the NVMe udev rule, the lid sleep hook and a verify tool for the
 # machine. It needs none of the driver packages. See README.md and docs/.
 
@@ -39,7 +39,7 @@ sha256sums=('ae332002cb56439d265961d49dd13a1d3f4f8211abb1257dfef30688c75548f4')
 # series the modules cover: kernel/applesmc/UPSTREAM.lock and
 # kernel/TESTED-SERIES, reported by the pacman hook.
 package_macbook91-hw-fixes() {
-    depends=('bash' 'coreutils' 'findutils' 'grep' 'sed' 'systemd' 'dkms' 'linux-cachyos-lts-headers')
+    depends=('bash' 'coreutils' 'e2fsprogs' 'findutils' 'grep' 'sed' 'systemd' 'dkms' 'linux-cachyos-lts-headers')
     optdepends=('linux-cachyos-headers: DKMS builds the modules for linux-cachyos as well'
                 'limine-mkinitcpio-hook: lets macbook91-hw-migrate apply kernel parameters on Limine'
                 'nvme-cli: lets macbook91-hw-verify read the NVMe health log (as root)')
