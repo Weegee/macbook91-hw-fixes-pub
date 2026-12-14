@@ -90,7 +90,7 @@ pot:
 		msgcat --use-first po/$(NAME).pot - >po/$(NAME).pot.new && mv -f po/$(NAME).pot.new po/$(NAME).pot
 	sed -i -e 's/^"Last-Translator: .*/"Last-Translator: none\\n"/' -e 's/^"Language-Team: .*/"Language-Team: none\\n"/' po/$(NAME).pot
 po: pot
-	for l in $(LANGS); do msgmerge -q --update --no-location po/$$l.po po/$(NAME).pot; done
+	for l in $(LANGS); do msgmerge -q --update --backup=none --no-location --no-wrap po/$$l.po po/$(NAME).pot; done
 
 srcinfo:
 	cd packaging/arch && makepkg --printsrcinfo > .SRCINFO

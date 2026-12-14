@@ -4,8 +4,9 @@
 
 Hardware fixes for the Apple MacBook9,1 (A1534, 2016) on CachyOS and Arch Linux, outside audio,
 camera and WLAN/Bluetooth: NVMe and lid wake after suspend, a perceptual brightness curve, a
-battery charge limit, the ISO keyboard layout, hibernate and power-on by the lid. The package needs none of the
-driver packages. On other models its tools do nothing and exit with 3.
+battery charge limit, the ISO keyboard layout, hibernate and switching off power-on by lid or
+power adapter. The package needs none of the driver packages. On other models its tools do nothing
+and exit with 3.
 
 ## Install
 

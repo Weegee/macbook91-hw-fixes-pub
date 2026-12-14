@@ -4,9 +4,10 @@
 
 Hardware-Korrekturen für das Apple MacBook9,1 (A1534, 2016) unter CachyOS und Arch Linux, außer
 Audio, Kamera und WLAN/Bluetooth: NVMe und Aufwecken per Deckel nach dem Ruhezustand, eine
-wahrnehmungsgerechte Helligkeitskurve, eine Ladegrenze für den Akku, die ISO-Tastaturbelegung und
-der Ruhezustand auf Platte. Das Paket braucht keines der Treiberpakete. Auf anderen Modellen tun
-seine Werkzeuge nichts und beenden sich mit 3.
+wahrnehmungsgerechte Helligkeitskurve, eine Ladegrenze für den Akku, die ISO-Tastaturbelegung,
+der Ruhezustand auf Platte und das Abstellen des Einschaltens durch Deckel oder Netzteil. Das Paket
+braucht keines der Treiberpakete. Auf anderen Modellen tun seine Werkzeuge nichts und beenden sich
+mit 3.
 
 ## Installieren
 

@@ -250,14 +250,15 @@ swap_offset() {
 }
 # autoboot_value: the data byte of AutoBoot as two hex digits, or "absent",
 # "unreadable" (no efivarfs or no access), "other" (not exactly one data byte).
+# An empty file counts as absent: a failed first write can leave one behind.
 # An efivarfs file is 4 attribute bytes followed by the data.
 autoboot_value() {
 	local hex
 	[ -d "$EFIVARS" ] || { echo unreadable; return; }
 	[ -e "$AUTOBOOT" ] || { echo absent; return; }
-	hex=$(od -An -v -tx1 "$AUTOBOOT" 2>/dev/null | tr -d ' \n')
+	hex=$(od -An -v -tx1 "$AUTOBOOT" 2>/dev/null | tr -d ' \n') || { echo unreadable; return; }
 	case ${#hex} in
-	0) echo unreadable ;;
+	0) echo absent ;;
 	10) echo "${hex:8}" ;;
 	*) echo other ;;
 	esac

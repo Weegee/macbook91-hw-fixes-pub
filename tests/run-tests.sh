@@ -499,6 +499,14 @@ nvroot nv6 03
 chmod 444 "$E/$AB"
 out=$(mig apply autoboot-off 2>&1); rc=$?
 check "autoboot: a refused write exits 1, names the variable, locks it again and can be rolled back" '[ "$(id -u)" = 0 ] || { [ $rc = 1 ] && grep -q "writing the NVRAM variable AutoBoot failed" <<<"$out" && [ "$(tail -n1 "$R/var/lib/macbook91-hw-fixes/run.log")" = "chattr +i $E/$AB" ] && mig rollback autoboot-off >/dev/null 2>&1 && [ "$(bytes)" = 0700008003 ]; }'
+nvroot nv7
+: >"$E/$AB"
+check "autoboot: an empty file left by a failed first write counts as absent" '[ "$(state)" = optional ] && mig apply autoboot-off >/dev/null && [ "$(bytes)" = 0700000000 ]'
+: >"$E/$AB"
+check "autoboot: rollback drops the record when the file is empty" 'mig rollback autoboot-off >/dev/null && [ ! -s "$E/$AB" ] && [ "$(state)" = optional ]'
+nvroot nv8 03
+chmod 000 "$E/$AB"
+check "autoboot: a variable that cannot be read is unsupported, not absent" '[ "$(id -u)" = 0 ] || [ "$(state)" = unsupported ]'
 
 # --- package contents
 if [ -n "${PKGDIR_CHECK:-}" ]; then
