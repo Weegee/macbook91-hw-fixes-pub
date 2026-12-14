@@ -1,0 +1,18 @@
+macbook91-hw-fixes 20261214.01-1 - RELEASE (tag v20261214.01, 2026-12-14; the hardware gate is NOT_RUN and stays open)
+
+What: new optional migration step autoboot-off (NVRAM AutoBoot=%00), page
+docs/nvram.md with its German twin, the package depends on e2fsprogs. No change
+to the modules, udev rule or sleep hook.
+- Details: docs/CHANGELOG.md.
+
+Measured without installing the package (2026-12-14, kernel 7.3.8-1-cachyos):
+make check 211 passed, 0 failed; make dist sha256 633b0bf0981be035... pinned in
+the PKGBUILD; make arch-pkg builds the package from it; release gate: private
+suite 19 passed, 0 failed, 1 BLOCKED (export hooks not active in the release
+clone), scan guard no hit.
+
+NOT VERIFIED: any real NVRAM write by the tool; whether the firmware of the
+MacBook9,1 obeys AutoBoot=%00; the package installed on the machine.
+
+Built package (not tracked; local build, makepkg output differs per machine):
+3d4503abb94048b64237f4560c33a9933b373031a2f044fe8bc0a48b98bf4d98  macbook91-hw-fixes-20261214.01-1-any.pkg.tar.zst
