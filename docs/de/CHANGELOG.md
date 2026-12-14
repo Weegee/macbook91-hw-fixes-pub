@@ -9,6 +9,16 @@ ist v<Version>. Die Aufzeichnung je Release (was gemessen wurde, die Paketprüfs
 Diese Seite übersetzt die neuesten Versionen. Der vollständige Verlauf steht auf Englisch in
 [CHANGELOG.md](../CHANGELOG.md); ältere Einträge werden nicht übersetzt.
 
+## Unveröffentlicht
+
+- `macbook91-hw-migrate`: neuer optionaler Schritt `autoboot-off` setzt die NVRAM-Variable
+  `AutoBoot` auf `%00`, damit Deckel und Netzteil den Mac nicht mehr einschalten sollen (Wirkung
+  auf dem MacBook9,1 NICHT GEPRÜFT); `rollback` schreibt `%03`. Ein echtes NVRAM-Schreiben ist
+  nicht geprüft.
+- `status` zeigt eine vierte Zeile; `rollback` ohne Schrittnamen nimmt auch `autoboot-off` zurück.
+- Neue Seite `docs/de/nvram.md`: die NVRAM-Variablen des MacBook9,1.
+- Das Paket hängt jetzt von `e2fsprogs` ab (`chattr`).
+
 ## 20261202.02 (2026-12-02)
 
 **Die Werkzeuge sprechen Deutsch, wenn ein deutscher Katalog installiert ist. Englisch bleibt die

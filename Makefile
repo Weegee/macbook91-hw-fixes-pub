@@ -22,9 +22,9 @@ APPLESMC_PATCH := 0001-applesmc-charge-limit-through-BCLM.patch
 # Installed under share/doc/NAME/ with the same paths as in the repository, so
 # the relative links in README.md and docs/ work in the installed copy.
 DOCS := docs/install.md docs/migrate.md docs/verify.md docs/brightness.md \
-	docs/charge-limit.md docs/kernel-series.md docs/CHANGELOG.md docs/FINDINGS.md \
+	docs/charge-limit.md docs/kernel-series.md docs/nvram.md docs/CHANGELOG.md docs/FINDINGS.md \
 	docs/de/install.md docs/de/migrate.md docs/de/verify.md docs/de/brightness.md \
-	docs/de/charge-limit.md docs/de/kernel-series.md docs/de/CHANGELOG.md docs/de/FINDINGS.md \
+	docs/de/charge-limit.md docs/de/kernel-series.md docs/de/nvram.md docs/de/CHANGELOG.md docs/de/FINDINGS.md \
 	docs/test-status.json docs/coverage.json docs/entwicklung/README.md
 
 # Translations: po/LANG.po, installed as share/locale/LANG/LC_MESSAGES/NAME.mo

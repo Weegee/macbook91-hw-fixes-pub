@@ -11,6 +11,7 @@ files of the shape it expects; anything else is reported as `foreign` and left a
 | `backlight-native` | kernel parameter `acpi_backlight=native`: full, fine brightness, 0 = off | yes |
 | `keyboard-iso` | `applespi iso_layout=1`, only for an ISO keyboard (for example German) | no |
 | `hibernate` | swap file on the Btrfs subvolume `@swap` behind zram, `resume=` and `resume_offset=` | no |
+| `autoboot-off` | NVRAM variable `AutoBoot=%00`: lid and power adapter no longer switch the Mac on | no |
 
 ## Apply the default step
 
@@ -62,6 +63,24 @@ systemctl hibernate
 ```
 
 Reboot before the first hibernate; hibernate works only after it.
+
+## Stop the Mac from switching on by itself
+
+The firmware may switch a MacBook on when the lid opens or the power adapter is connected.
+`autoboot-off` writes the Apple variable `AutoBoot=%00`. NOT VERIFIED: whether the MacBook9,1
+firmware obeys it. What else is in the NVRAM: [nvram.md](nvram.md).
+
+1. Apply the step (it writes to the NVRAM):
+
+   ```fish
+   sudo macbook91-hw-migrate apply autoboot-off
+   ```
+
+2. Shut down, then open the lid or connect the power adapter and see whether the Mac stays off.
+
+`sudo macbook91-hw-migrate rollback autoboot-off` writes `%03`, the Apple default. It undoes only
+what `apply` did: a value set by hand shows as `done` and stays. The step was tested against a
+copy of the variable directory only, never against real NVRAM.
 
 ## Undo steps
 

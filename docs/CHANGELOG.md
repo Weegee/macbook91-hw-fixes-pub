@@ -8,6 +8,15 @@ measured, the package checksum) is `release/<version>/STATUS.txt`; the
 release tool keeps at most the two newest releases in the tree, older releases
 are not part of this repository.
 
+## Unreleased
+
+- `macbook91-hw-migrate`: new optional step `autoboot-off` sets the NVRAM variable `AutoBoot` to
+  `%00`, so that lid and power adapter should no longer switch the Mac on (effect on the
+  MacBook9,1 NOT VERIFIED); `rollback` writes `%03`. No real NVRAM write has been tested.
+- `status` shows a fourth line; `rollback` without step names also undoes `autoboot-off`.
+- New page `docs/nvram.md`: the NVRAM variables of the MacBook9,1.
+- The package now depends on `e2fsprogs` (`chattr`).
+
 ## 20261202.02 (2026-12-02)
 
 **The tools speak German when a German catalog is installed. English stays the default and the

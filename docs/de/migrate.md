@@ -11,6 +11,7 @@ nur Dateien in der erwarteten Form an; alles andere meldet er als `foreign` und 
 | `backlight-native` | Kernel-Parameter `acpi_backlight=native`: volle, feine Helligkeit, 0 = aus | ja |
 | `keyboard-iso` | `applespi iso_layout=1`, nur für eine ISO-Tastatur (zum Beispiel deutsch) | nein |
 | `hibernate` | Auslagerungsdatei auf dem Btrfs-Subvolume `@swap` hinter zram, `resume=` und `resume_offset=` | nein |
+| `autoboot-off` | NVRAM-Variable `AutoBoot=%00`: Deckel und Netzteil schalten den Mac nicht mehr ein | nein |
 
 ## Den Standardschritt anwenden
 
@@ -64,6 +65,26 @@ systemctl hibernate
 ```
 
 Starte vor dem ersten Ruhezustand auf Platte neu; er funktioniert erst danach.
+
+## Das Einschalten durch Deckel und Netzteil abstellen
+
+Die Firmware schaltet ein MacBook womöglich ein, wenn der Deckel aufgeht oder das Netzteil
+angeschlossen wird. `autoboot-off` schreibt die Apple-Variable `AutoBoot=%00`. NICHT GEPRÜFT: ob
+die Firmware des MacBook9,1 sie beachtet. Was sonst im NVRAM steht: [nvram.md](nvram.md).
+
+1. Wende den Schritt an (er schreibt ins NVRAM):
+
+   ```fish
+   sudo macbook91-hw-migrate apply autoboot-off
+   ```
+
+2. Schalte aus, öffne dann den Deckel oder schließe das Netzteil an und prüfe, ob der Mac aus
+   bleibt.
+
+`sudo macbook91-hw-migrate rollback autoboot-off` schreibt `%03`, die Apple-Vorgabe. Es nimmt nur
+zurück, was `apply` getan hat: ein von Hand gesetzter Wert erscheint als `done` und bleibt. Der
+Schritt wurde nur gegen eine Nachbildung des Variablenverzeichnisses geprüft, nie gegen echtes
+NVRAM.
 
 ## Schritte zurücknehmen
 

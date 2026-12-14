@@ -57,7 +57,7 @@ Die Werkzeuge sprechen deine Sprache, wenn ein Katalog dafür installiert ist (D
 
 | Teil | Was er tut | Seite |
 | --- | --- | --- |
-| `macbook91-hw-migrate` | setzt `acpi_backlight=native`; auf Wunsch die ISO-Tastaturbelegung und den Ruhezustand auf Platte; jeder Schritt lässt sich zurücknehmen | [migrate](docs/de/migrate.md) |
+| `macbook91-hw-migrate` | setzt `acpi_backlight=native`; auf Wunsch die ISO-Tastaturbelegung, den Ruhezustand auf Platte und `AutoBoot` aus; jeder Schritt lässt sich zurücknehmen | [migrate](docs/de/migrate.md) |
 | `macbook91-hw-verify` | prüft nur lesend Pakete, Module, Schritte, Helligkeit, Aufwecken, NVMe, Tastatur | [verify](docs/de/verify.md) |
 | Modul `macbook91_backlight` | Helligkeit in 1001 gleichmäßigen Stufen (CIE L*), F1 und F2 | [brightness](docs/de/brightness.md) |
 | Modul `macbook91-applesmc` | Ladegrenze des Akkus über `charge_control_end_threshold` | [charge limit](docs/de/charge-limit.md) |

@@ -4,7 +4,7 @@
 
 Hardware fixes for the Apple MacBook9,1 (A1534, 2016) on CachyOS and Arch Linux, outside audio,
 camera and WLAN/Bluetooth: NVMe and lid wake after suspend, a perceptual brightness curve, a
-battery charge limit, the ISO keyboard layout and hibernate. The package needs none of the
+battery charge limit, the ISO keyboard layout, hibernate and power-on by the lid. The package needs none of the
 driver packages. On other models its tools do nothing and exit with 3.
 
 ## Install
@@ -55,7 +55,7 @@ for release 20261102.01.
 
 | Part | What it does | Page |
 | --- | --- | --- |
-| `macbook91-hw-migrate` | sets `acpi_backlight=native`; on request the ISO keyboard layout and hibernate; every step can be undone | [migrate](docs/migrate.md) |
+| `macbook91-hw-migrate` | sets `acpi_backlight=native`; on request the ISO keyboard layout, hibernate and `AutoBoot` off; every step can be undone | [migrate](docs/migrate.md) |
 | `macbook91-hw-verify` | read-only check of packages, modules, steps, brightness, wake, NVMe, keyboard | [verify](docs/verify.md) |
 | module `macbook91_backlight` | brightness in 1001 even steps (CIE L*), F1 and F2 | [brightness](docs/brightness.md) |
 | module `macbook91-applesmc` | battery charge limit through `charge_control_end_threshold` | [charge limit](docs/charge-limit.md) |
@@ -67,6 +67,7 @@ for release 20261102.01.
 - [docs/install.md](docs/install.md), [docs/migrate.md](docs/migrate.md), [docs/verify.md](docs/verify.md),
   [docs/brightness.md](docs/brightness.md), [docs/charge-limit.md](docs/charge-limit.md),
   [docs/kernel-series.md](docs/kernel-series.md): one page per task.
+- [docs/nvram.md](docs/nvram.md): the NVRAM variables of the MacBook9,1.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version.
 - [docs/entwicklung/](docs/entwicklung/README.md): test status, findings and build notes for developers.
 - Bugs: the [issue tracker](https://github.com/Weegee/macbook91-hw-fixes-pub/issues). Name `uname -r`,
