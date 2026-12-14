@@ -18,6 +18,8 @@ Diese Seite übersetzt die neuesten Versionen. Der vollständige Verlauf steht a
 - `status` zeigt eine vierte Zeile; `rollback` ohne Schrittnamen nimmt auch `autoboot-off` zurück.
 - Neue Seite `docs/de/nvram.md`: die NVRAM-Variablen des MacBook9,1.
 - Das Paket hängt jetzt von `e2fsprogs` ab (`chattr`).
+- Behoben: `macbook91-hw-migrate` konnte die Kernel-Befehlszeile oder `fstab` gelegentlich falsch
+  beurteilen (Wettlauf in einer Shell-Pipeline).
 
 ## 20261202.02 (2026-12-02)
 

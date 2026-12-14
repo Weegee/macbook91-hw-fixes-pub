@@ -48,7 +48,7 @@ check "applesmc: UPSTREAM.lock matches the upstream copies" '(cd "$AS" && grep -
 check "applesmc: every upstream series is in UPSTREAM.lock and dkms.conf" '(for d in "$AS"/upstream/*/; do s=$(basename "$d"); grep -q "^$s " "$AS/UPSTREAM.lock" && grep -q "${s//./\\\\.}" "$AS/dkms.conf" || exit 1; done)'
 check "applesmc: patch applies with fuzz 0 to every series" '(for f in "$AS"/upstream/*/applesmc.c; do patch -s --dry-run --fuzz=0 -o /dev/null "$f" "$AS"/0001-applesmc-charge-limit-through-BCLM.patch || exit 1; done)'
 # add-series.sh against a copy of kernel/applesmc, with a local source instead of the network.
-mkdir -p "$T/asx" && cp -r "$AS"/add-series.sh "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/UPSTREAM.lock "$AS"/dkms.conf "$AS"/upstream "$T/asx/"
+mkdir -p "$T/asx" && cp -R "$AS"/add-series.sh "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/UPSTREAM.lock "$AS"/dkms.conf "$AS"/upstream "$T/asx/"
 MACBOOK91_APPLESMC_SRC="$AS/upstream/7.2/applesmc.c" "$T/asx/add-series.sh" v9.9.1 >/dev/null 2>&1; rc=$?
 check "add-series: pins a new series in UPSTREAM.lock and dkms.conf" '[ $rc = 0 ] && (cd "$T/asx" && grep -v "^#" UPSTREAM.lock | awk "{print \$3\"  \"\$4}" | sha256sum --quiet -c) && grep -q "^9\.9 v9\.9\.1 " "$T/asx/UPSTREAM.lock" && grep -qxF "BUILD_EXCLUSIVE_KERNEL=\"^(6\\.18|7\\.2|7\\.3|9\\.9)\\.\"" "$T/asx/dkms.conf"'
 check "add-series: refuses a series that is already pinned" '! MACBOOK91_APPLESMC_SRC="$AS/upstream/7.2/applesmc.c" "$T/asx/add-series.sh" v7.2.10 >/dev/null 2>&1'
@@ -391,18 +391,33 @@ check "verify: other model exits 3" '[ $rc = 3 ]'
 check "verify: other model says so on stderr and prints nothing on stdout" '[ -z "$o" ] && grep -q "^macbook91-hw-verify: error: this machine is .*not an Apple MacBook9,1; nothing to check$" <<<"$e"'
 
 # --- kernel module builds (only where the running kernel's headers are installed)
+# cc_major TEXT: compiler and major version of a CC_VERSION_TEXT ("clang 23"), empty if unknown.
+cc_major() { sed -nE 's/^(clang) version ([0-9]+)\..*/\1 \2/p; s/^(gcc) \([^)]*\) ([0-9]+)\..*/\1 \2/p' <<<"$1"; }
+# kbuild_output TEXT: the build output without kbuild's "compiler differs" line if both compilers have the
+# same major version (a distribution updates clang between two kernel builds); else unchanged.
+CC_HINT='warning: the compiler differs from the one used to build the kernel'
+kbuild_output() {
+	local built used
+	built=$(cc_major "$(sed -n "/^$CC_HINT\$/{n;s/^  The kernel was built by: *//p;}" <<<"$1")")
+	used=$(cc_major "$(sed -n "/^$CC_HINT\$/{n;n;s/^  You are using: *//p;}" <<<"$1")")
+	if [ -n "$built" ] && [ "$built" = "$used" ]; then grep -vxF "$CC_HINT" <<<"$1"; else printf '%s\n' "$1"; fi
+}
+hint() { printf '%s\n  The kernel was built by: %s\n  You are using:           %s\n' "$CC_HINT" "$1" "$2"; }
+check "kbuild hint: same compiler major version is not a warning" '! grep -qi warning <<<"$(kbuild_output "$(hint "clang version 23.1.5" "clang version 23.1.7")")"'
+check "kbuild hint: another major version or compiler stays a warning" 'grep -q "^warning: " <<<"$(kbuild_output "$(hint "clang version 22.1.0" "clang version 23.1.7")")" && grep -q "^warning: " <<<"$(kbuild_output "$(hint "clang version 15.1.0" "gcc (GCC) 15.2.1 20251101")")"'
+check "kbuild hint: other warnings stay" '[ "$(kbuild_output "$(hint "clang version 23.1.5" "clang version 23.1.7"; echo "warning: pahole version differs")" | grep -c "^warning: ")" = 1 ]'
 KB=/lib/modules/$(uname -r)/build
 if [ -r "$KB/Module.symvers" ] && [ -z "${SKIP_KBUILD:-}" ]; then
 	cp "$REPO"/kernel/macbook91_backlight.c "$REPO"/kernel/Makefile "$T/"
-	check "kernel module builds without warnings" 'out=$(make -C "$T" KDIR="$KB" PKGVER=test 2>&1) && [ -f "$T/macbook91_backlight.ko" ] && ! grep -qi warning <<<"$out"'
+	check "kernel module builds without warnings" 'out=$(make -C "$T" KDIR="$KB" PKGVER=test 2>&1) && [ -f "$T/macbook91_backlight.ko" ] && ! grep -qi warning <<<"$(kbuild_output "$out")"'
 	# Only a series with a pinned source has an applesmc build; on any other series the check is skipped
 	# (the package builds none there, see README, Kernel series), not failed.
 	KS=$(sed -n 's/.*UTS_RELEASE "\([0-9]*\.[0-9]*\).*/\1/p' "$KB/include/generated/utsrelease.h" 2>/dev/null)
 	if [ -n "$KS" ] && [ ! -r "$AS/upstream/$KS/applesmc.c" ]; then
 		printf 'SKIP applesmc builds without warnings for the running kernel: Linux %s has no pinned applesmc source, the package builds none for it\n' "$KS"
 	else
-		mkdir -p "$T/as" && cp -r "$AS"/Makefile "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/upstream "$T/as/"
-		check "applesmc builds without warnings for the running kernel" 'out=$(make -C "$T/as" sources 2>&1 && make -C "$T/as" KDIR="$KB" PKGVER=test 2>&1) && [ -f "$T/as/build/applesmc.ko" ] && ! grep -qi warning <<<"$out" && modinfo -F macbook91 "$T/as/build/applesmc.ko" | grep -qx "charge-limit test"'
+		mkdir -p "$T/as" && cp -R "$AS"/Makefile "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/upstream "$T/as/"
+		check "applesmc builds without warnings for the running kernel" 'out=$(make -C "$T/as" sources 2>&1 && make -C "$T/as" KDIR="$KB" PKGVER=test 2>&1) && [ -f "$T/as/build/applesmc.ko" ] && ! grep -qi warning <<<"$(kbuild_output "$out")" && modinfo -F macbook91 "$T/as/build/applesmc.ko" | grep -qx "charge-limit test"'
 	fi
 fi
 
@@ -449,7 +464,7 @@ check "mkdist: an unknown option is a usage error: error form, Help pointer, exi
 check "dev tools: without root they stop with exit 1 before they touch anything (not a usage error)" '[ "$(id -u)" = 0 ] || { tools/dev-backlight-check.sh ramp >/dev/null 2>&1; a=$?; tools/dev-suspend-series.sh deep 1 >/dev/null 2>&1; b=$?; [ $a = 1 ] && [ $b = 1 ]; }'
 check "dev tools: bad arguments are refused before the root check" '! grep -q "needs root" <<<"$(tools/dev-backlight-check.sh bogus 2>&1)" && ! grep -q "needs root" <<<"$(tools/dev-suspend-series.sh bogus 2>&1)"'
 check "add-series: refuses without a tag: usage error, exit 2" '"$T/asx/add-series.sh" >/dev/null 2>"$T/err"; [ $? = 2 ] && grep -q "^add-series.sh: error: " "$T/err"'
-check "add-series: result and progress go to stderr, stdout stays empty" 'rm -rf "$T/asy" && mkdir -p "$T/asy" && cp -r "$AS"/add-series.sh "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/UPSTREAM.lock "$AS"/dkms.conf "$AS"/upstream "$T/asy/" && o=$(MACBOOK91_APPLESMC_SRC="$AS/upstream/7.2/applesmc.c" "$T/asy/add-series.sh" v9.9.2 2>"$T/err"); [ -z "$o" ] && grep -q "^add-series.sh: note: pinned Linux 9.9" "$T/err"'
+check "add-series: result and progress go to stderr, stdout stays empty" 'rm -rf "$T/asy" && mkdir -p "$T/asy" && cp -R "$AS"/add-series.sh "$AS"/0001-applesmc-charge-limit-through-BCLM.patch "$AS"/UPSTREAM.lock "$AS"/dkms.conf "$AS"/upstream "$T/asy/" && o=$(MACBOOK91_APPLESMC_SRC="$AS/upstream/7.2/applesmc.c" "$T/asy/add-series.sh" v9.9.2 2>"$T/err"); [ -z "$o" ] && grep -q "^add-series.sh: note: pinned Linux 9.9" "$T/err"'
 
 # --- pacman scriptlet: messages in the house form on stderr
 INST=packaging/arch/macbook91-hw-fixes.install

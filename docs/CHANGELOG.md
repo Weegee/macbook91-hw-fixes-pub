@@ -16,6 +16,8 @@ are not part of this repository.
 - `status` shows a fourth line; `rollback` without step names also undoes `autoboot-off`.
 - New page `docs/nvram.md`: the NVRAM variables of the MacBook9,1.
 - The package now depends on `e2fsprogs` (`chattr`).
+- Fixed: `macbook91-hw-migrate` could at times misjudge the kernel command line or `fstab` (race in a
+  shell pipeline).
 
 ## 20261202.02 (2026-12-02)
 

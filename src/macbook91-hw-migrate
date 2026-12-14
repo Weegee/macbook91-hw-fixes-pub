@@ -203,9 +203,9 @@ detect() {
 			say unsupported
 		elif ! cmdline_line >/dev/null; then
 			say foreign
-		elif cmdline_line | grep -qE "(^|[\" ])$BACKLIGHT_ARG([\" ]|$)"; then
+		elif grep -qE "(^|[\" ])$BACKLIGHT_ARG([\" ]|$)" < <(cmdline_line); then
 			say "done"
-		elif cmdline_line | grep -q 'acpi_backlight='; then
+		elif grep -q 'acpi_backlight=' < <(cmdline_line); then
 			say foreign
 		else
 			say pending
@@ -223,9 +223,9 @@ detect() {
 			say unsupported
 		elif ! resume_hook; then
 			say unsupported
-		elif cmdline_line | grep -q 'resume='; then
+		elif grep -q 'resume=' < <(cmdline_line); then
 			say "done"
-		elif awk '$3 == "swap"' "$FSTAB" | grep -q . || [ -e "$ROOT/swap" ]; then
+		elif grep -q . < <(awk '$3 == "swap"' "$FSTAB") || [ -e "$ROOT/swap" ]; then
 			say foreign
 		else
 			say pending

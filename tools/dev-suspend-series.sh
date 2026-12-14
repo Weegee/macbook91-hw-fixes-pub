@@ -102,7 +102,7 @@ as_user() { sudo -u "$user" XDG_RUNTIME_DIR=/run/user/$uid DBUS_SESSION_BUS_ADDR
 
 gateway=$(ip route show default | awk '{print $3; exit}')
 wifi_before=no
-nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -qx 'wifi:connected' && wifi_before=yes
+grep -qx 'wifi:connected' < <(nmcli -t -f TYPE,STATE dev 2>/dev/null) && wifi_before=yes
 bl=$(ls -d /sys/class/backlight/* | head -n1)
 
 start_loads() {
@@ -184,7 +184,7 @@ for i in $(seq 1 "$N"); do
 	w=-; if [ "$wifi_before" = yes ]; then
 		w=-1
 		for s in $(seq 1 60); do
-			nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -qx 'wifi:connected' && { w=$s; break; }
+			grep -qx 'wifi:connected' < <(nmcli -t -f TYPE,STATE dev 2>/dev/null) && { w=$s; break; }
 			sleep 1
 		done
 	fi
