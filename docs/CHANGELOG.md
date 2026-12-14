@@ -8,7 +8,10 @@ measured, the package checksum) is `release/<version>/STATUS.txt`; the
 release tool keeps at most the two newest releases in the tree, older releases
 are not part of this repository.
 
-## Unreleased
+## 20261214.01 (2026-12-14)
+
+**New optional migration step `autoboot-off` and a page about the NVRAM variables. A plain
+`apply` still sets only the backlight parameter.**
 
 - `macbook91-hw-migrate`: new optional step `autoboot-off` sets the NVRAM variable `AutoBoot` to
   `%00`, so that lid and power adapter should no longer switch the Mac on (effect on the

@@ -9,7 +9,10 @@ ist v<Version>. Die Aufzeichnung je Release (was gemessen wurde, die Paketprüfs
 Diese Seite übersetzt die neuesten Versionen. Der vollständige Verlauf steht auf Englisch in
 [CHANGELOG.md](../CHANGELOG.md); ältere Einträge werden nicht übersetzt.
 
-## Unveröffentlicht
+## 20261214.01 (2026-12-14)
+
+**Neuer optionaler Migrationsschritt `autoboot-off` und eine Seite zu den NVRAM-Variablen. Ein
+einfaches `apply` setzt weiterhin nur den Backlight-Parameter.**
 
 - `macbook91-hw-migrate`: neuer optionaler Schritt `autoboot-off` setzt die NVRAM-Variable
   `AutoBoot` auf `%00`, damit Deckel und Netzteil den Mac nicht mehr einschalten sollen (Wirkung
