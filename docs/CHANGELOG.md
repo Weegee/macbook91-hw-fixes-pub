@@ -8,7 +8,9 @@ measured, the package checksum) is `release/<version>/STATUS.txt`; the
 release tool keeps at most the two newest releases in the tree, older releases
 are not part of this repository.
 
-## Unreleased
+## 20261215.01 (2026-12-15)
+
+**`macbook91-hw-verify` no longer reports a `FAIL` for warnings of other drivers that name `nvme`.**
 
 - `macbook91-hw-verify`: the check for NVMe kernel errors counts only the lines the nvme driver
   logs. Warnings of other drivers, whose module lists name `nvme`, no longer give a `FAIL`.
