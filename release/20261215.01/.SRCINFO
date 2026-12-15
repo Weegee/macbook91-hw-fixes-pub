@@ -1,6 +1,6 @@
 pkgbase = macbook91-hw-fixes
 	pkgdesc = Hardware fixes and checks for the Apple MacBook9,1 (A1534): backlight, charge limit, NVMe, lid wake
-	pkgver = 20261202.02
+	pkgver = 20261215.01
 	pkgrel = 1
 	url = https://github.com/Weegee/macbook91-hw-fixes-pub
 	arch = any
@@ -10,13 +10,14 @@ pkgbase = macbook91-hw-fixes
 	makedepends = make
 	makedepends = patch
 	makedepends = gettext
-	source = macbook91-hw-fixes-20261202.02.tar
-	sha256sums = ae332002cb56439d265961d49dd13a1d3f4f8211abb1257dfef30688c75548f4
+	source = macbook91-hw-fixes-20261215.01.tar
+	sha256sums = 2091512f53362203d766a222fdc5552355fba1b8c8f9e5d958e80e5b811fe719
 
 pkgname = macbook91-hw-fixes
 	install = macbook91-hw-fixes.install
 	depends = bash
 	depends = coreutils
+	depends = e2fsprogs
 	depends = findutils
 	depends = grep
 	depends = sed

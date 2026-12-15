@@ -1,0 +1,18 @@
+macbook91-hw-fixes 20261215.01-1 - RELEASE (tag v20261215.01, 2026-12-15; the hardware gate is NOT_RUN and stays open)
+
+What: macbook91-hw-verify counts only the lines the nvme driver logs as NVMe
+kernel errors; warnings of other drivers whose module lists name nvme no longer
+give a FAIL. No change to the modules, udev rule or sleep hook.
+- Details: docs/CHANGELOG.md.
+
+Measured without installing the package (2026-12-15, nova, kernel 7.3.8-1-cachyos):
+make check PASS (213 passed, 0 failed); make dist sha256 2091512f53362203...
+pinned in the PKGBUILD; make arch-pkg PASS (builds the package from it);
+release gate: private suite 19 passed, 0 failed, 1 BLOCKED (export hooks not
+active in this clone), scan guard PASS (no hit).
+
+NOT_RUN: macbook91-hw-verify on the MacBook9,1 itself; the package installed
+on the machine.
+
+Built package (not tracked; local build, makepkg output differs per machine):
+ab19d64559f642154187fb1b3065246f198799a8c4f6f3bd9e4eafd0683752fb  macbook91-hw-fixes-20261215.01-1-any.pkg.tar.zst

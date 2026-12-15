@@ -51,6 +51,8 @@ post_install() {
         "Undo it later:             sudo macbook91-hw-migrate rollback" \
         "ISO keyboard (German and most European layouts), also:" \
         "  sudo macbook91-hw-migrate apply keyboard-iso" \
+        "No power-on by lid or power adapter, also:" \
+        "  sudo macbook91-hw-migrate apply autoboot-off" \
         "Check the machine (--deep adds the audio, camera and wireless checks," \
         "where installed):" \
         "  macbook91-hw-verify"

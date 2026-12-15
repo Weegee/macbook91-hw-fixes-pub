@@ -3,13 +3,13 @@
 #
 # Hardware fixes for the Apple MacBook9,1 (A1534) outside audio, camera and
 # wireless: a tool that sets the kernel parameter for the native backlight and,
-# when named, two optional settings, the perceptual backlight and charge-limit
+# when named, three optional settings, the perceptual backlight and charge-limit
 # DKMS modules, the NVMe udev rule, the lid sleep hook and a verify tool for the
 # machine. It needs none of the driver packages. See README.md and docs/.
 
 pkgbase=macbook91-hw-fixes
 pkgname=(macbook91-hw-fixes)
-pkgver=20261202.02
+pkgver=20261215.01
 pkgrel=1
 pkgdesc="Hardware fixes and checks for the Apple MacBook9,1 (A1534): backlight, charge limit, NVMe, lid wake"
 arch=('any')
@@ -27,7 +27,7 @@ makedepends=('make' 'patch' 'gettext')
 # checksum is pinned at release time; `make arch-pkg` refuses a tarball that
 # does not match it.
 source=("$pkgbase-$pkgver.tar")
-sha256sums=('ae332002cb56439d265961d49dd13a1d3f4f8211abb1257dfef30688c75548f4')
+sha256sums=('2091512f53362203d766a222fdc5552355fba1b8c8f9e5d958e80e5b811fe719')
 
 # Dependencies sit in package_*() as in the driver packages: makepkg does not
 # check them at build time, so a build host without the CachyOS repositories
@@ -39,7 +39,7 @@ sha256sums=('ae332002cb56439d265961d49dd13a1d3f4f8211abb1257dfef30688c75548f4')
 # series the modules cover: kernel/applesmc/UPSTREAM.lock and
 # kernel/TESTED-SERIES, reported by the pacman hook.
 package_macbook91-hw-fixes() {
-    depends=('bash' 'coreutils' 'findutils' 'grep' 'sed' 'systemd' 'dkms' 'linux-cachyos-lts-headers')
+    depends=('bash' 'coreutils' 'e2fsprogs' 'findutils' 'grep' 'sed' 'systemd' 'dkms' 'linux-cachyos-lts-headers')
     optdepends=('linux-cachyos-headers: DKMS builds the modules for linux-cachyos as well'
                 'limine-mkinitcpio-hook: lets macbook91-hw-migrate apply kernel parameters on Limine'
                 'nvme-cli: lets macbook91-hw-verify read the NVMe health log (as root)')
